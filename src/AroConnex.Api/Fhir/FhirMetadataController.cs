@@ -10,6 +10,8 @@ public class FhirMetadataController : ControllerBase
 {
     [HttpGet]
     [Produces("application/fhir+json")]
+    [ProducesResponseType(typeof(CapabilityStatement), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(OperationOutcome), StatusCodes.Status406NotAcceptable)]
     public IActionResult GetMetadata()
     {
         if (!FhirHttpResponses.AcceptsFhirJson(Request))

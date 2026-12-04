@@ -23,6 +23,10 @@ public class PatientController : ControllerBase
 
     [HttpGet("{id}")]
     [Produces("application/fhir+json")]
+    [ProducesResponseType(typeof(Patient), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(OperationOutcome), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(OperationOutcome), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(OperationOutcome), StatusCodes.Status406NotAcceptable)]
     public async Task<IActionResult> GetById(
         string id,
         CancellationToken cancellationToken)
@@ -53,6 +57,9 @@ public class PatientController : ControllerBase
 
     [HttpGet]
     [Produces("application/fhir+json")]
+    [ProducesResponseType(typeof(Bundle), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(OperationOutcome), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(OperationOutcome), StatusCodes.Status406NotAcceptable)]
     public async Task<IActionResult> Search(
         [FromQuery] string? identifier,
         CancellationToken cancellationToken)
@@ -151,6 +158,10 @@ public class PatientController : ControllerBase
 
     [HttpPost]
     [Produces("application/fhir+json")]
+    [ProducesResponseType(typeof(Patient), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(OperationOutcome), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(OperationOutcome), StatusCodes.Status406NotAcceptable)]
+    [ProducesResponseType(typeof(OperationOutcome), StatusCodes.Status415UnsupportedMediaType)]
     public async Task<IActionResult> Create(
         CancellationToken cancellationToken)
     {
@@ -180,6 +191,11 @@ public class PatientController : ControllerBase
 
     [HttpPut("{id}")]
     [Produces("application/fhir+json")]
+    [ProducesResponseType(typeof(Patient), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(OperationOutcome), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(OperationOutcome), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(OperationOutcome), StatusCodes.Status406NotAcceptable)]
+    [ProducesResponseType(typeof(OperationOutcome), StatusCodes.Status415UnsupportedMediaType)]
     public async Task<IActionResult> Update(
         string id,
         CancellationToken cancellationToken)
