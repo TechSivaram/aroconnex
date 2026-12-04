@@ -13,6 +13,7 @@ public static class DependencyInjection
     {
         services.AddAroConnexAdapters(configuration);
         services.AddScoped<PatientService>();
+        services.AddScoped<EncounterService>();
 
         return services;
     }

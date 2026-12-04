@@ -9,6 +9,7 @@ public static class DependencyInjection
         this IServiceCollection services)
     {
         services.AddSingleton<IPatientAdapter, MockPatientAdapter>();
+        services.AddSingleton<IEncounterAdapter, MockEncounterAdapter>();
 
         return services;
     }

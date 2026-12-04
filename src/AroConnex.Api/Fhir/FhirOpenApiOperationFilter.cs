@@ -13,11 +13,38 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
 
     public void Apply(OpenApiOperation operation, OperationFilterContext context)
     {
-        var actionName = context.ApiDescription.ActionDescriptor is
-            Microsoft.AspNetCore.Mvc.Controllers.ControllerActionDescriptor action
-                ? action.ActionName
-                : string.Empty;
+        if (context.ApiDescription.ActionDescriptor is not
+            Microsoft.AspNetCore.Mvc.Controllers.ControllerActionDescriptor action)
+            return;
 
+        var actionName = action.ActionName;
+        var controllerType = action.ControllerTypeInfo.AsType();
+
+        if (controllerType == typeof(PatientController))
+        {
+            SetPatientOperation(operation, context, actionName);
+        }
+        else if (controllerType == typeof(EncounterController))
+        {
+            SetEncounterOperation(operation, context, actionName);
+        }
+        else if (controllerType == typeof(FhirMetadataController))
+        {
+            operation.Summary = "Get FHIR capability metadata";
+            operation.Description = "Returns the server's FHIR R4 CapabilityStatement.";
+        }
+
+        SetOperationOutcomeExample(operation, "400");
+        SetOperationOutcomeExample(operation, "404");
+        SetOperationOutcomeExample(operation, "406");
+        SetOperationOutcomeExample(operation, "415");
+    }
+
+    private static void SetPatientOperation(
+        OpenApiOperation operation,
+        OperationFilterContext context,
+        string actionName)
+    {
         switch (actionName)
         {
             case nameof(PatientController.GetById):
@@ -27,68 +54,130 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
             case nameof(PatientController.Search):
                 operation.Summary = "Search Patients";
                 operation.Description = "Search Patients by the FHIR identifier token.";
-                SetIdentifierDescription(operation);
+                SetParameterDescription(
+                    operation,
+                    "identifier",
+                    "FHIR token search. Supported formats: value (any system), " +
+                    "system|value, system| (any value from a system), and |value (value without a system).");
                 break;
             case nameof(PatientController.Create):
                 operation.Summary = "Create a Patient";
                 operation.Description = "Creates a Patient from a FHIR R4 JSON resource.";
-                SetPatientRequestBody(operation, context);
+                SetResourceRequestBody(
+                    operation, context, typeof(Patient), "FHIR R4 Patient resource.", PatientExample);
                 break;
             case nameof(PatientController.Update):
                 operation.Summary = "Update a Patient";
                 operation.Description = "Updates a Patient; the resource ID must match the URL ID.";
-                SetPatientRequestBody(operation, context);
+                SetResourceRequestBody(
+                    operation, context, typeof(Patient), "FHIR R4 Patient resource.", PatientExample);
                 break;
-            case nameof(FhirMetadataController.GetMetadata):
-                operation.Summary = "Get FHIR capability metadata";
-                operation.Description = "Returns the server's FHIR R4 CapabilityStatement.";
-                break;
-        }
-
-        SetOperationOutcomeExample(operation, "400");
-        SetOperationOutcomeExample(operation, "404");
-        SetOperationOutcomeExample(operation, "406");
-        SetOperationOutcomeExample(operation, "415");
-    }
-
-    private static void SetIdentifierDescription(OpenApiOperation operation)
-    {
-        var identifier = operation.Parameters?.FirstOrDefault(parameter =>
-            string.Equals(parameter.Name, "identifier", StringComparison.OrdinalIgnoreCase));
-
-        if (identifier is not null)
-        {
-            identifier.Description =
-                "FHIR token search. Supported formats: value (any system), " +
-                "system|value, system| (any value from a system), and |value (value without a system).";
         }
     }
 
-    private static void SetPatientRequestBody(
+    private static void SetEncounterOperation(
         OpenApiOperation operation,
-        OperationFilterContext context)
+        OperationFilterContext context,
+        string actionName)
+    {
+        switch (actionName)
+        {
+            case nameof(EncounterController.GetById):
+                operation.Summary = "Read an Encounter";
+                operation.Description = "Returns an Encounter by its FHIR logical ID.";
+                break;
+            case nameof(EncounterController.Search):
+                operation.Summary = "Search Encounters";
+                operation.Description =
+                    "Search Encounters by identifier, Patient reference and/or status. " +
+                    "Multiple supplied parameters are combined.";
+                SetParameterDescription(
+                    operation,
+                    "identifier",
+                    "FHIR token search. Supported formats: value (any system), " +
+                    "system|value, system| (any value from a system), and |value (value without a system).");
+                SetParameterDescription(
+                    operation,
+                    "patient",
+                    "Patient reference, for example Patient/patient-001.");
+                SetParameterDescription(
+                    operation,
+                    "status",
+                    "FHIR Encounter status: planned, arrived, triaged, in-progress, onleave, " +
+                    "finished, cancelled, entered-in-error, or unknown.");
+                SetEncounterSearchExample(operation);
+                break;
+            case nameof(EncounterController.Create):
+                operation.Summary = "Create an Encounter";
+                operation.Description = "Creates an Encounter from a FHIR R4 JSON resource.";
+                SetResourceRequestBody(
+                    operation, context, typeof(Encounter), "FHIR R4 Encounter resource.", EncounterExample);
+                break;
+            case nameof(EncounterController.Update):
+                operation.Summary = "Update an Encounter";
+                operation.Description = "Updates an Encounter; the resource ID must match the URL ID.";
+                SetResourceRequestBody(
+                    operation, context, typeof(Encounter), "FHIR R4 Encounter resource.", EncounterExample);
+                break;
+        }
+    }
+
+    private static void SetParameterDescription(
+        OpenApiOperation operation,
+        string name,
+        string description)
+    {
+        var parameter = operation.Parameters?.FirstOrDefault(candidate =>
+            string.Equals(candidate.Name, name, StringComparison.OrdinalIgnoreCase));
+
+        if (parameter is not null)
+            parameter.Description = description;
+    }
+
+    private static void SetResourceRequestBody(
+        OpenApiOperation operation,
+        OperationFilterContext context,
+        Type resourceType,
+        string description,
+        Func<JsonNode> exampleFactory)
     {
         var schema = context.SchemaGenerator.GenerateSchema(
-            typeof(Patient),
+            resourceType,
             context.SchemaRepository);
+
         operation.RequestBody = new OpenApiRequestBody
         {
             Required = true,
-            Description = "FHIR R4 Patient resource.",
+            Description = description,
             Content = new Dictionary<string, OpenApiMediaType>
             {
                 [FhirJson] = new()
                 {
                     Schema = schema,
-                    Example = PatientExample()
+                    Example = exampleFactory()
                 },
                 [Json] = new()
                 {
                     Schema = schema,
-                    Example = PatientExample()
+                    Example = exampleFactory()
                 }
             }
         };
+    }
+
+    private static void SetEncounterSearchExample(OpenApiOperation operation)
+    {
+        var responses = operation.Responses;
+        if (responses is null ||
+            !responses.TryGetValue("200", out var response) ||
+            response?.Content is null)
+            return;
+
+        foreach (var content in response.Content.Values)
+        {
+            if (content is not null)
+                content.Example = EncounterSearchExample();
+        }
     }
 
     private static void SetOperationOutcomeExample(
@@ -128,6 +217,62 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
               "active": true
             }
             """)!;
+    }
+
+    private static JsonNode EncounterExample()
+    {
+        return JsonNode.Parse(
+            """
+            {
+              "resourceType": "Encounter",
+              "id": "encounter-001",
+              "identifier": [
+                {
+                  "system": "https://aroconnex.tech/encounter-id",
+                  "value": "ENC-1001"
+                }
+              ],
+              "status": "finished",
+              "class": {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+                "code": "AMB",
+                "display": "ambulatory"
+              },
+              "subject": {
+                "reference": "Patient/patient-001"
+              },
+              "period": {
+                "start": "2025-02-01T10:00:00Z",
+                "end": "2025-02-01T10:30:00Z"
+              }
+            }
+            """)!;
+    }
+
+    private static JsonNode EncounterSearchExample()
+    {
+        var encounter = EncounterExample();
+        var example =
+            """
+            {
+              "resourceType": "Bundle",
+              "type": "searchset",
+              "total": 1,
+              "entry": [
+                {
+                  "resource": ENCOUNTER_RESOURCE,
+                  "search": {
+                    "mode": "match"
+                  }
+                }
+              ]
+            }
+            """.Replace(
+                "ENCOUNTER_RESOURCE",
+                encounter.ToJsonString(),
+                StringComparison.Ordinal);
+
+        return JsonNode.Parse(example)!;
     }
 
     private static JsonNode OperationOutcomeExample()
