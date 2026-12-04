@@ -3,6 +3,7 @@ using Hl7.Fhir.Model;
 using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using System.Text.Json.Nodes;
+using FhirEndpoint = Hl7.Fhir.Model.Endpoint;
 
 namespace AroConnex.Api.Fhir;
 
@@ -35,6 +36,18 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
         else if (controllerType == typeof(OrganizationController))
         {
             SetOrganizationOperation(operation, context, actionName);
+        }
+        else if (controllerType == typeof(LocationController))
+        {
+            SetLocationOperation(operation, context, actionName);
+        }
+        else if (controllerType == typeof(HealthcareServiceController))
+        {
+            SetHealthcareServiceOperation(operation, context, actionName);
+        }
+        else if (controllerType == typeof(EndpointController))
+        {
+            SetEndpointOperation(operation, context, actionName);
         }
         else if (controllerType == typeof(FhirMetadataController))
         {
@@ -244,6 +257,128 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
         }
     }
 
+    private static void SetLocationOperation(
+        OpenApiOperation operation,
+        OperationFilterContext context,
+        string actionName)
+    {
+        switch (actionName)
+        {
+            case nameof(LocationController.GetById):
+                operation.Summary = "Read a Location";
+                operation.Description = "Returns a Location by its FHIR logical ID.";
+                break;
+            case nameof(LocationController.Search):
+                operation.Summary = "Search Locations";
+                operation.Description =
+                    "Search Locations by identifier, name, status, managing Organization and/or parent Location.";
+                SetParameterDescription(operation, "identifier", "FHIR token: value, system|value, system|, or |value.");
+                SetParameterDescription(operation, "name", "Case-insensitive partial match against Location.name.");
+                SetParameterDescription(operation, "status", "Location status: active, suspended, or inactive.");
+                SetParameterDescription(operation, "organization", "Organization reference or logical ID.");
+                SetParameterDescription(operation, "partof", "Parent Location reference or logical ID.");
+                SetLocationSearchExample(operation);
+                break;
+            case nameof(LocationController.Create):
+                operation.Summary = "Create a Location";
+                operation.Description = "Creates a Location from a FHIR R4 JSON resource.";
+                SetResourceRequestBody(
+                    operation, context, typeof(Location), "FHIR R4 Location resource.", LocationExample);
+                break;
+            case nameof(LocationController.Update):
+                operation.Summary = "Update a Location";
+                operation.Description = "Updates a Location; its ID must match the URL ID.";
+                SetResourceRequestBody(
+                    operation, context, typeof(Location), "FHIR R4 Location resource.", LocationExample);
+                break;
+        }
+    }
+
+    private static void SetHealthcareServiceOperation(
+        OpenApiOperation operation,
+        OperationFilterContext context,
+        string actionName)
+    {
+        switch (actionName)
+        {
+            case nameof(HealthcareServiceController.GetById):
+                operation.Summary = "Read a HealthcareService";
+                operation.Description = "Returns a HealthcareService by its FHIR logical ID.";
+                break;
+            case nameof(HealthcareServiceController.Search):
+                operation.Summary = "Search HealthcareServices";
+                operation.Description =
+                    "Search HealthcareServices by identifier, name, active status, organization, " +
+                    "location, endpoint and/or service type.";
+                SetParameterDescription(operation, "identifier", "FHIR token: value, system|value, system|, or |value.");
+                SetParameterDescription(operation, "name", "Case-insensitive partial match against HealthcareService.name.");
+                SetParameterDescription(operation, "active", "FHIR token search for true or false.");
+                SetParameterDescription(operation, "organization", "Providing Organization reference or logical ID.");
+                SetParameterDescription(operation, "location", "Location reference or logical ID.");
+                SetParameterDescription(operation, "endpoint", "Endpoint reference or logical ID.");
+                SetParameterDescription(operation, "service-type", "FHIR token search by code or system|code.");
+                SetHealthcareServiceSearchExample(operation);
+                break;
+            case nameof(HealthcareServiceController.Create):
+                operation.Summary = "Create a HealthcareService";
+                operation.Description = "Creates a HealthcareService from a FHIR R4 JSON resource.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(HealthcareService),
+                    "FHIR R4 HealthcareService resource.",
+                    HealthcareServiceExample);
+                break;
+            case nameof(HealthcareServiceController.Update):
+                operation.Summary = "Update a HealthcareService";
+                operation.Description = "Updates a HealthcareService; its ID must match the URL ID.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(HealthcareService),
+                    "FHIR R4 HealthcareService resource.",
+                    HealthcareServiceExample);
+                break;
+        }
+    }
+
+    private static void SetEndpointOperation(
+        OpenApiOperation operation,
+        OperationFilterContext context,
+        string actionName)
+    {
+        switch (actionName)
+        {
+            case nameof(EndpointController.GetById):
+                operation.Summary = "Read an Endpoint";
+                operation.Description = "Returns an Endpoint by its FHIR logical ID.";
+                break;
+            case nameof(EndpointController.Search):
+                operation.Summary = "Search Endpoints";
+                operation.Description =
+                    "Search Endpoints by identifier, name, status, connection type and/or managing Organization.";
+                SetParameterDescription(operation, "identifier", "FHIR token: value, system|value, system|, or |value.");
+                SetParameterDescription(operation, "name", "Case-insensitive partial match against Endpoint.name.");
+                SetParameterDescription(operation, "status", "Endpoint status: active, suspended, error, off, or test.");
+                SetParameterDescription(operation, "connection-type", "FHIR token search by code or system|code.");
+                SetParameterDescription(operation, "organization", "Organization reference or logical ID.");
+                SetEndpointSearchExample(operation);
+                break;
+            case nameof(EndpointController.Create):
+                operation.Summary = "Create an Endpoint";
+                operation.Description = "Creates an Endpoint from a FHIR R4 JSON resource.";
+                SetResourceRequestBody(
+                    operation, context, typeof(FhirEndpoint), "FHIR R4 Endpoint resource.", EndpointExample);
+                break;
+            case nameof(EndpointController.Update):
+                operation.Summary = "Update an Endpoint";
+                operation.Description = "Updates an Endpoint; its ID must match the URL ID.";
+                SetResourceRequestBody(
+                    operation, context, typeof(FhirEndpoint), "FHIR R4 Endpoint resource.", EndpointExample);
+                break;
+        }
+    }
+
     private static void SetParameterDescription(
         OpenApiOperation operation,
         string name,
@@ -329,6 +464,38 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
         {
             if (content is not null)
                 content.Example = OrganizationSearchExample();
+        }
+    }
+
+    private static void SetLocationSearchExample(OpenApiOperation operation)
+    {
+        SetSearchExample(operation, LocationSearchExample);
+    }
+
+    private static void SetHealthcareServiceSearchExample(OpenApiOperation operation)
+    {
+        SetSearchExample(operation, HealthcareServiceSearchExample);
+    }
+
+    private static void SetEndpointSearchExample(OpenApiOperation operation)
+    {
+        SetSearchExample(operation, EndpointSearchExample);
+    }
+
+    private static void SetSearchExample(
+        OpenApiOperation operation,
+        Func<JsonNode> exampleFactory)
+    {
+        var responses = operation.Responses;
+        if (responses is null ||
+            !responses.TryGetValue("200", out var response) ||
+            response?.Content is null)
+            return;
+
+        foreach (var content in response.Content.Values)
+        {
+            if (content is not null)
+                content.Example = exampleFactory();
         }
     }
 
@@ -571,6 +738,159 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
             """.Replace(
                 "ORGANIZATION_RESOURCE",
                 organization.ToJsonString(),
+                StringComparison.Ordinal);
+
+        return JsonNode.Parse(example)!;
+    }
+
+    private static JsonNode LocationExample()
+    {
+        return JsonNode.Parse(
+            """
+            {
+              "resourceType": "Location",
+              "id": "location-001",
+              "identifier": [
+                {
+                  "system": "https://aroconnex.tech/location-id",
+                  "value": "LOC-1001"
+                }
+              ],
+              "status": "active",
+              "name": "Northstar Main Campus",
+              "managingOrganization": {
+                "reference": "Organization/organization-001"
+              },
+              "address": {
+                "use": "work",
+                "type": "physical",
+                "line": ["100 Fictional Way"],
+                "city": "Fairhaven",
+                "state": "CA",
+                "postalCode": "90000",
+                "country": "US"
+              }
+            }
+            """)!;
+    }
+
+    private static JsonNode LocationSearchExample()
+    {
+        return SearchBundleExample(LocationExample());
+    }
+
+    private static JsonNode HealthcareServiceExample()
+    {
+        return JsonNode.Parse(
+            """
+            {
+              "resourceType": "HealthcareService",
+              "id": "healthcare-service-001",
+              "identifier": [
+                {
+                  "system": "https://aroconnex.tech/healthcare-service-id",
+                  "value": "HCS-1001"
+                }
+              ],
+              "active": true,
+              "providedBy": {
+                "reference": "Organization/organization-001"
+              },
+              "category": [
+                {
+                  "text": "Emergency care"
+                }
+              ],
+              "type": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/service-type",
+                      "code": "emergency",
+                      "display": "Emergency medical care"
+                    }
+                  ],
+                  "text": "Emergency medical care"
+                }
+              ],
+              "name": "Emergency Department",
+              "location": [
+                {
+                  "reference": "Location/location-001"
+                }
+              ],
+              "endpoint": [
+                {
+                  "reference": "Endpoint/endpoint-001"
+                }
+              ]
+            }
+            """)!;
+    }
+
+    private static JsonNode HealthcareServiceSearchExample()
+    {
+        return SearchBundleExample(HealthcareServiceExample());
+    }
+
+    private static JsonNode EndpointExample()
+    {
+        return JsonNode.Parse(
+            """
+            {
+              "resourceType": "Endpoint",
+              "id": "endpoint-001",
+              "identifier": [
+                {
+                  "system": "https://aroconnex.tech/endpoint-id",
+                  "value": "END-1001"
+                }
+              ],
+              "status": "active",
+              "connectionType": {
+                "system": "http://terminology.hl7.org/CodeSystem/endpoint-connection-type",
+                "code": "hl7-fhir-rest",
+                "display": "HL7 FHIR"
+              },
+              "name": "Northstar FHIR R4 API",
+              "managingOrganization": {
+                "reference": "Organization/organization-001"
+              },
+              "address": "https://api.northstar.example.org/fhir",
+              "payloadType": [
+                {
+                  "text": "FHIR resources"
+                }
+              ]
+            }
+            """)!;
+    }
+
+    private static JsonNode EndpointSearchExample()
+    {
+        return SearchBundleExample(EndpointExample());
+    }
+
+    private static JsonNode SearchBundleExample(JsonNode resource)
+    {
+        var example =
+            """
+            {
+              "resourceType": "Bundle",
+              "type": "searchset",
+              "total": 1,
+              "entry": [
+                {
+                  "resource": RESOURCE_PLACEHOLDER,
+                  "search": {
+                    "mode": "match"
+                  }
+                }
+              ]
+            }
+            """.Replace(
+                "RESOURCE_PLACEHOLDER",
+                resource.ToJsonString(),
                 StringComparison.Ordinal);
 
         return JsonNode.Parse(example)!;

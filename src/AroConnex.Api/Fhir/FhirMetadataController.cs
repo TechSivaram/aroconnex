@@ -235,6 +235,203 @@ public class FhirMetadataController : ControllerBase
                                     Documentation = "Search by Organization active status."
                                 }
                             ]
+                        },
+                        new CapabilityStatement.ResourceComponent
+                        {
+                            Type = ResourceType.Location.ToString(),
+                            Interaction =
+                            [
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Read
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.SearchType
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Create
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Update
+                                }
+                            ],
+                            SearchParam =
+                            [
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "identifier",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Location-identifier",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Location identifier token."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "name",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Location-name",
+                                    Type = SearchParamType.String,
+                                    Documentation = "Search by Location name."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "status",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Location-status",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Location status."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "organization",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Location-organization",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by managing Organization reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "partof",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Location-partof",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by parent Location reference."
+                                }
+                            ]
+                        },
+                        new CapabilityStatement.ResourceComponent
+                        {
+                            Type = ResourceType.HealthcareService.ToString(),
+                            Interaction =
+                            [
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Read
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.SearchType
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Create
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Update
+                                }
+                            ],
+                            SearchParam =
+                            [
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "identifier",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/HealthcareService-identifier",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by HealthcareService identifier token."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "name",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/HealthcareService-name",
+                                    Type = SearchParamType.String,
+                                    Documentation = "Search by HealthcareService name."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "active",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/HealthcareService-active",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by HealthcareService active status."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "organization",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/HealthcareService-organization",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by providing Organization reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "location",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/HealthcareService-location",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Location reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "endpoint",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/HealthcareService-endpoint",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Endpoint reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "service-type",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/HealthcareService-service-type",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by service type coding."
+                                }
+                            ]
+                        },
+                        new CapabilityStatement.ResourceComponent
+                        {
+                            Type = ResourceType.Endpoint.ToString(),
+                            Interaction =
+                            [
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Read
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.SearchType
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Create
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Update
+                                }
+                            ],
+                            SearchParam =
+                            [
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "identifier",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Endpoint-identifier",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Endpoint identifier token."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "name",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Endpoint-name",
+                                    Type = SearchParamType.String,
+                                    Documentation = "Search by Endpoint name."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "status",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Endpoint-status",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Endpoint status."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "connection-type",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Endpoint-connection-type",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Endpoint connection type coding."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "organization",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Endpoint-organization",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by managing Organization reference."
+                                }
+                            ]
                         }
                     ]
                 }
