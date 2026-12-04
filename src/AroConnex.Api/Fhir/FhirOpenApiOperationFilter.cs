@@ -32,6 +32,10 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
         {
             SetPractitionerOperation(operation, context, actionName);
         }
+        else if (controllerType == typeof(OrganizationController))
+        {
+            SetOrganizationOperation(operation, context, actionName);
+        }
         else if (controllerType == typeof(FhirMetadataController))
         {
             operation.Summary = "Get FHIR capability metadata";
@@ -181,6 +185,65 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
         }
     }
 
+    private static void SetOrganizationOperation(
+        OpenApiOperation operation,
+        OperationFilterContext context,
+        string actionName)
+    {
+        switch (actionName)
+        {
+            case nameof(OrganizationController.GetById):
+                operation.Summary = "Read an Organization";
+                operation.Description = "Returns an Organization by its FHIR logical ID.";
+                break;
+            case nameof(OrganizationController.Search):
+                operation.Summary = "Search Organizations";
+                operation.Description =
+                    "Search Organizations by identifier, name, type and/or active status. " +
+                    "Multiple supplied parameters are combined.";
+                SetParameterDescription(
+                    operation,
+                    "identifier",
+                    "FHIR token search. Supported formats: value (any system), " +
+                    "system|value, system| (any value from a system), and |value (value without a system).");
+                SetParameterDescription(
+                    operation,
+                    "name",
+                    "Case-insensitive partial match against Organization.name.");
+                SetParameterDescription(
+                    operation,
+                    "type",
+                    "FHIR token search by code or system|code.");
+                SetParameterDescription(
+                    operation,
+                    "active",
+                    "FHIR token search for true or false.");
+                SetOrganizationSearchExample(operation);
+                break;
+            case nameof(OrganizationController.Create):
+                operation.Summary = "Create an Organization";
+                operation.Description = "Creates an Organization from a FHIR R4 JSON resource.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(Organization),
+                    "FHIR R4 Organization resource.",
+                    OrganizationExample);
+                break;
+            case nameof(OrganizationController.Update):
+                operation.Summary = "Update an Organization";
+                operation.Description =
+                    "Updates an Organization; the resource ID must match the URL ID.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(Organization),
+                    "FHIR R4 Organization resource.",
+                    OrganizationExample);
+                break;
+        }
+    }
+
     private static void SetParameterDescription(
         OpenApiOperation operation,
         string name,
@@ -251,6 +314,21 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
         {
             if (content is not null)
                 content.Example = PractitionerSearchExample();
+        }
+    }
+
+    private static void SetOrganizationSearchExample(OpenApiOperation operation)
+    {
+        var responses = operation.Responses;
+        if (responses is null ||
+            !responses.TryGetValue("200", out var response) ||
+            response?.Content is null)
+            return;
+
+        foreach (var content in response.Content.Values)
+        {
+            if (content is not null)
+                content.Example = OrganizationSearchExample();
         }
     }
 
@@ -412,6 +490,87 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
             """.Replace(
                 "PRACTITIONER_RESOURCE",
                 practitioner.ToJsonString(),
+                StringComparison.Ordinal);
+
+        return JsonNode.Parse(example)!;
+    }
+
+    private static JsonNode OrganizationExample()
+    {
+        return JsonNode.Parse(
+            """
+            {
+              "resourceType": "Organization",
+              "id": "organization-001",
+              "identifier": [
+                {
+                  "system": "https://aroconnex.tech/organization-id",
+                  "value": "ORG-1001"
+                }
+              ],
+              "active": true,
+              "type": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/organization-type",
+                      "code": "prov",
+                      "display": "Healthcare Provider"
+                    },
+                    {
+                      "system": "https://aroconnex.tech/CodeSystem/organization-type",
+                      "code": "hospital",
+                      "display": "General hospital"
+                    }
+                  ],
+                  "text": "General hospital"
+                }
+              ],
+              "name": "Northstar Community Hospital",
+              "alias": ["Northstar Hospital"],
+              "telecom": [
+                {
+                  "system": "phone",
+                  "value": "+1-555-0200",
+                  "use": "work"
+                }
+              ],
+              "address": [
+                {
+                  "use": "work",
+                  "type": "physical",
+                  "line": ["100 Fictional Way"],
+                  "city": "Fairhaven",
+                  "state": "CA",
+                  "postalCode": "90000",
+                  "country": "US"
+                }
+              ]
+            }
+            """)!;
+    }
+
+    private static JsonNode OrganizationSearchExample()
+    {
+        var organization = OrganizationExample();
+        var example =
+            """
+            {
+              "resourceType": "Bundle",
+              "type": "searchset",
+              "total": 1,
+              "entry": [
+                {
+                  "resource": ORGANIZATION_RESOURCE,
+                  "search": {
+                    "mode": "match"
+                  }
+                }
+              ]
+            }
+            """.Replace(
+                "ORGANIZATION_RESOURCE",
+                organization.ToJsonString(),
                 StringComparison.Ordinal);
 
         return JsonNode.Parse(example)!;

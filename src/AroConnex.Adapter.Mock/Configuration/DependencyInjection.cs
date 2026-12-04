@@ -11,6 +11,7 @@ public static class DependencyInjection
         services.AddSingleton<IPatientAdapter, MockPatientAdapter>();
         services.AddSingleton<IEncounterAdapter, MockEncounterAdapter>();
         services.AddSingleton<IPractitionerAdapter, MockPractitionerAdapter>();
+        services.AddSingleton<IOrganizationAdapter, MockOrganizationAdapter>();
 
         return services;
     }

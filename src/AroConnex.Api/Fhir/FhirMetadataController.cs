@@ -179,6 +179,62 @@ public class FhirMetadataController : ControllerBase
                                     Documentation = "Search by Practitioner active status."
                                 }
                             ]
+                        },
+                        new CapabilityStatement.ResourceComponent
+                        {
+                            Type = ResourceType.Organization.ToString(),
+
+                            Interaction =
+                            [
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Read
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.SearchType
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Create
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Update
+                                }
+                            ],
+
+                            SearchParam =
+                            [
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "identifier",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Organization-identifier",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Organization identifier token."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "name",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Organization-name",
+                                    Type = SearchParamType.String,
+                                    Documentation = "Search by Organization name."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "type",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Organization-type",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Organization type token."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "active",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Organization-active",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Organization active status."
+                                }
+                            ]
                         }
                     ]
                 }
