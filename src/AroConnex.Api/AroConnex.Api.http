@@ -1,0 +1,6 @@
+@AroConnex.Api_HostAddress = http://localhost:5197
+
+GET {{AroConnex.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AroConnex.Api/AroConnex.Api.csproj" />
+  </Folder>
+</Solution>
