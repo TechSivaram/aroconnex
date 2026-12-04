@@ -1,0 +1,15 @@
+﻿using AroConnex.Adapter.Abstractions;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace AroConnex.Adapter.Mock.Configuration;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddMockAdapters(
+        this IServiceCollection services)
+    {
+        services.AddSingleton<IPatientAdapter, MockPatientAdapter>();
+
+        return services;
+    }
+}

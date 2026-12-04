@@ -1,0 +1,19 @@
+﻿using AroConnex.Adapter.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
+using AroConnex.Fhir.Services;
+
+namespace AroConnex.Fhir.Configuration;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddAroConnexFhir(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        services.AddAroConnexAdapters(configuration);
+        services.AddScoped<PatientService>();
+
+        return services;
+    }
+}

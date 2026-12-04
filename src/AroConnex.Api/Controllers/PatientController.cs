@@ -1,0 +1,293 @@
+
+using System.Text;
+using System.Text.Json;
+using AroConnex.Fhir.Services;
+using AroConnex.Adapter.Abstractions;
+using Hl7.Fhir.Model;
+using Hl7.Fhir.Serialization;
+using Microsoft.AspNetCore.Mvc;
+using AroConnex.Api.Fhir;
+
+namespace AroConnex.Api.Controllers;
+
+[ApiController]
+[Route("Patient")]
+public class PatientController : ControllerBase
+{
+    private readonly PatientService _patientService;
+
+    public PatientController(PatientService patientService)
+    {
+        _patientService = patientService;
+    }
+
+    [HttpGet("{id}")]
+    [Produces("application/fhir+json")]
+    public async Task<IActionResult> GetById(
+        string id,
+        CancellationToken cancellationToken)
+    {
+        if (!FhirHttpResponses.AcceptsFhirJson(Request))
+            return FhirHttpResponses.Outcome(
+                OperationOutcome.IssueType.NotSupported,
+                "The requested response format is not supported.",
+                StatusCodes.Status406NotAcceptable);
+
+        if (!IsValidFhirId(id))
+            return FhirHttpResponses.Outcome(
+                OperationOutcome.IssueType.Invalid,
+                "The Patient ID in the URL is invalid.",
+                StatusCodes.Status400BadRequest);
+
+        var patient = await _patientService.GetByIdAsync(
+            id, cancellationToken);
+
+        if (patient is null)
+            return FhirHttpResponses.Outcome(
+                OperationOutcome.IssueType.NotFound,
+                "Patient not found.",
+                StatusCodes.Status404NotFound);
+
+        return FhirHttpResponses.Resource(patient);
+    }
+
+    [HttpGet]
+    [Produces("application/fhir+json")]
+    public async Task<IActionResult> Search(
+        [FromQuery] string? identifier,
+        CancellationToken cancellationToken)
+    {
+        if (!FhirHttpResponses.AcceptsFhirJson(Request))
+            return FhirHttpResponses.Outcome(
+                OperationOutcome.IssueType.NotSupported,
+                "The requested response format is not supported.",
+                StatusCodes.Status406NotAcceptable);
+
+        PatientIdentifierSearchCriteria? identifierSearch = null;
+
+        if (Request.Query.ContainsKey("identifier"))
+        {
+            if (Request.Query["identifier"].Count != 1)
+            {
+                return FhirHttpResponses.Outcome(
+                    OperationOutcome.IssueType.Invalid,
+                    "The identifier search parameter must be provided once.",
+                    StatusCodes.Status400BadRequest);
+            }
+
+            if (!TryParseIdentifierSearch(identifier, out identifierSearch, out var error))
+                return FhirHttpResponses.Outcome(
+                    OperationOutcome.IssueType.Invalid,
+                    error,
+                    StatusCodes.Status400BadRequest);
+        }
+
+        var patients = await _patientService.SearchAsync(
+            identifierSearch, cancellationToken);
+
+        var bundle = new Bundle
+        {
+            Type = Bundle.BundleType.Searchset,
+            Total = patients.Count
+        };
+
+        foreach (var patient in patients)
+        {
+            bundle.Entry.Add(new Bundle.EntryComponent
+            {
+                Resource = patient,
+                Search = new Bundle.SearchComponent
+                {
+                    Mode = Bundle.SearchEntryMode.Match
+                }
+            });
+        }
+
+        return FhirHttpResponses.Resource(bundle);
+    }
+
+    private static bool TryParseIdentifierSearch(
+        string? identifier,
+        out PatientIdentifierSearchCriteria? criteria,
+        out string error)
+    {
+        criteria = null;
+
+        if (string.IsNullOrEmpty(identifier))
+        {
+            error = "The identifier search parameter must not be empty.";
+            return false;
+        }
+
+        var separatorIndex = identifier.IndexOf('|');
+        if (separatorIndex < 0)
+        {
+            criteria = new PatientIdentifierSearchCriteria(null, identifier);
+            error = string.Empty;
+            return true;
+        }
+
+        if (identifier.IndexOf('|', separatorIndex + 1) >= 0)
+        {
+            error = "The identifier search parameter must contain at most one '|' separator.";
+            return false;
+        }
+
+        var system = identifier[..separatorIndex];
+        var value = identifier[(separatorIndex + 1)..];
+
+        if (system.Length == 0 && value.Length == 0)
+        {
+            error = "The identifier search parameter must include a system or value.";
+            return false;
+        }
+
+        criteria = new PatientIdentifierSearchCriteria(
+            string.IsNullOrEmpty(system) ? null : system,
+            string.IsNullOrEmpty(value) ? null : value);
+        error = string.Empty;
+        return true;
+    }
+
+    [HttpPost]
+    [Produces("application/fhir+json")]
+    public async Task<IActionResult> Create(
+        CancellationToken cancellationToken)
+    {
+        if (!FhirHttpResponses.AcceptsFhirJson(Request))
+            return FhirHttpResponses.Outcome(
+                OperationOutcome.IssueType.NotSupported,
+                "The requested response format is not supported.",
+                StatusCodes.Status406NotAcceptable);
+
+        var (patient, error) = await ParsePatientBodyAsync(cancellationToken);
+        if (error is not null)
+            return error;
+        if (patient is null)
+            return FhirHttpResponses.Outcome(
+                OperationOutcome.IssueType.Invalid,
+                "The request body must contain a FHIR Patient resource.",
+                StatusCodes.Status400BadRequest);
+
+        var created = await _patientService.CreateAsync(
+            patient, cancellationToken);
+
+        Response.Headers.Location =
+            $"{Request.Scheme}://{Request.Host}/Patient/{created.Id}";
+
+        return FhirHttpResponses.Resource(created, StatusCodes.Status201Created);
+    }
+
+    [HttpPut("{id}")]
+    [Produces("application/fhir+json")]
+    public async Task<IActionResult> Update(
+        string id,
+        CancellationToken cancellationToken)
+    {
+        if (!FhirHttpResponses.AcceptsFhirJson(Request))
+            return FhirHttpResponses.Outcome(
+                OperationOutcome.IssueType.NotSupported,
+                "The requested response format is not supported.",
+                StatusCodes.Status406NotAcceptable);
+
+        if (!IsValidFhirId(id))
+            return FhirHttpResponses.Outcome(
+                OperationOutcome.IssueType.Invalid,
+                "The Patient ID in the URL is invalid.",
+                StatusCodes.Status400BadRequest);
+
+        var (patient, error) = await ParsePatientBodyAsync(cancellationToken);
+        if (error is not null)
+            return error;
+        if (patient is null)
+            return FhirHttpResponses.Outcome(
+                OperationOutcome.IssueType.Invalid,
+                "The request body must contain a FHIR Patient resource.",
+                StatusCodes.Status400BadRequest);
+
+        if (!string.Equals(patient.Id, id, StringComparison.Ordinal))
+            return FhirHttpResponses.Outcome(
+                OperationOutcome.IssueType.Invalid,
+                "The Patient resource ID must match the ID in the URL.",
+                StatusCodes.Status400BadRequest);
+
+        var updated = await _patientService.UpdateAsync(
+            id, patient, cancellationToken);
+
+        if (updated is null)
+            return FhirHttpResponses.Outcome(
+                OperationOutcome.IssueType.NotFound,
+                "Patient not found.",
+                StatusCodes.Status404NotFound);
+
+        return FhirHttpResponses.Resource(updated);
+    }
+
+    private async Task<(Patient? Patient, ContentResult? Error)> ParsePatientBodyAsync(
+        CancellationToken cancellationToken)
+    {
+        if (!FhirHttpResponses.HasSupportedRequestContentType(Request))
+        {
+            return (null, FhirHttpResponses.Outcome(
+                OperationOutcome.IssueType.NotSupported,
+                "The request Content-Type must be application/fhir+json or application/json.",
+                StatusCodes.Status415UnsupportedMediaType));
+        }
+
+        using var reader = new StreamReader(
+            Request.Body,
+            Encoding.UTF8,
+            detectEncodingFromByteOrderMarks: true,
+            leaveOpen: true);
+        var json = await reader.ReadToEndAsync(cancellationToken);
+
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return (null, FhirHttpResponses.Outcome(
+                OperationOutcome.IssueType.Invalid,
+                "The request body must contain a FHIR Patient resource.",
+                StatusCodes.Status400BadRequest));
+        }
+
+        try
+        {
+            var resource = FhirJsonDeserializer.DEFAULT.DeserializeResource(json);
+            if (resource is Patient patient)
+                return (patient, null);
+
+            return (null, FhirHttpResponses.Outcome(
+                OperationOutcome.IssueType.Invalid,
+                "The request body must contain a FHIR Patient resource.",
+                StatusCodes.Status400BadRequest));
+        }
+        catch (DeserializationFailedException)
+        {
+            return (null, FhirHttpResponses.Outcome(
+                OperationOutcome.IssueType.Invalid,
+                "The request body contains malformed or invalid FHIR JSON.",
+                StatusCodes.Status400BadRequest));
+        }
+        catch (FormatException)
+        {
+            return (null, FhirHttpResponses.Outcome(
+                OperationOutcome.IssueType.Invalid,
+                "The request body contains malformed or invalid FHIR JSON.",
+                StatusCodes.Status400BadRequest));
+        }
+        catch (JsonException)
+        {
+            return (null, FhirHttpResponses.Outcome(
+                OperationOutcome.IssueType.Invalid,
+                "The request body contains malformed or invalid FHIR JSON.",
+                StatusCodes.Status400BadRequest));
+        }
+    }
+
+    private static bool IsValidFhirId(string id)
+    {
+        return id.Length is > 0 and <= 64 &&
+               id.All(character =>
+                   char.IsAsciiLetterOrDigit(character) ||
+                   character is '-' or '.');
+    }
+}

@@ -1,5 +1,10 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/AroConnex.Adapter.Abstractions/AroConnex.Adapter.Abstractions.csproj" />
+    <Project Path="src/AroConnex.Adapter.Mock/AroConnex.Adapter.Mock.csproj" />
+    <Project Path="src/AroConnex.Adapter.Rest/AroConnex.Adapter.Rest.csproj" />
+    <Project Path="src/AroConnex.Adapter/AroConnex.Adapter.csproj" />
     <Project Path="src/AroConnex.Api/AroConnex.Api.csproj" />
+    <Project Path="src/AroConnex.Fhir/AroConnex.Fhir.csproj" />
   </Folder>
 </Solution>
