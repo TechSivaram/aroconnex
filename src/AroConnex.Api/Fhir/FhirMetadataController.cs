@@ -432,6 +432,245 @@ public class FhirMetadataController : ControllerBase
                                     Documentation = "Search by managing Organization reference."
                                 }
                             ]
+                        },
+                        new CapabilityStatement.ResourceComponent
+                        {
+                            Type = ResourceType.Condition.ToString(),
+                            Interaction =
+                            [
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Read
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.SearchType
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Create
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Update
+                                }
+                            ],
+                            SearchParam =
+                            [
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "patient",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-patient",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Patient subject reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "encounter",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Condition-encounter",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Encounter reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "clinical-status",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Condition-clinical-status",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Condition clinical status."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "verification-status",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Condition-verification-status",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Condition verification status."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "category",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Condition-category",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Condition category."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "code",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-code",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Condition code."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "onset-date",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Condition-onset-date",
+                                    Type = SearchParamType.Date,
+                                    Documentation = "Search by Condition onset date."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "recorded-date",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Condition-recorded-date",
+                                    Type = SearchParamType.Date,
+                                    Documentation = "Search by Condition recorded date."
+                                }
+                            ]
+                        },
+                        new CapabilityStatement.ResourceComponent
+                        {
+                            Type = ResourceType.Observation.ToString(),
+                            Interaction =
+                            [
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Read
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.SearchType
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Create
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Update
+                                }
+                            ],
+                            SearchParam =
+                            [
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "patient",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-patient",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Patient subject reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "encounter",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-encounter",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Encounter reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "category",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Observation-category",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Observation category."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "code",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-code",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Observation code."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "status",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Observation-status",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Observation status."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "date",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-date",
+                                    Type = SearchParamType.Date,
+                                    Documentation = "Search by clinically relevant Observation time."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "subject",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Observation-subject",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by the resource the Observation is about."
+                                }
+                            ]
+                        },
+                        new CapabilityStatement.ResourceComponent
+                        {
+                            Type = ResourceType.AllergyIntolerance.ToString(),
+                            Interaction =
+                            [
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Read
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.SearchType
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Create
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Update
+                                }
+                            ],
+                            SearchParam =
+                            [
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "patient",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-patient",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Patient reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "clinical-status",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/AllergyIntolerance-clinical-status",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by AllergyIntolerance clinical status."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "verification-status",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/AllergyIntolerance-verification-status",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by AllergyIntolerance verification status."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "type",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-type",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by AllergyIntolerance type."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "category",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/AllergyIntolerance-category",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by AllergyIntolerance category."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "criticality",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/AllergyIntolerance-criticality",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by AllergyIntolerance criticality."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "code",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-code",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by allergen code."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "onset",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/AllergyIntolerance-onset",
+                                    Type = SearchParamType.Date,
+                                    Documentation = "Search by reaction onset date."
+                                }
+                            ]
                         }
                     ]
                 }

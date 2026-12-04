@@ -49,6 +49,18 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
         {
             SetEndpointOperation(operation, context, actionName);
         }
+        else if (controllerType == typeof(ConditionController))
+        {
+            SetConditionOperation(operation, context, actionName);
+        }
+        else if (controllerType == typeof(ObservationController))
+        {
+            SetObservationOperation(operation, context, actionName);
+        }
+        else if (controllerType == typeof(AllergyIntoleranceController))
+        {
+            SetAllergyIntoleranceOperation(operation, context, actionName);
+        }
         else if (controllerType == typeof(FhirMetadataController))
         {
             operation.Summary = "Get FHIR capability metadata";
@@ -379,6 +391,152 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
         }
     }
 
+    private static void SetConditionOperation(
+        OpenApiOperation operation,
+        OperationFilterContext context,
+        string actionName)
+    {
+        switch (actionName)
+        {
+            case nameof(ConditionController.GetById):
+                operation.Summary = "Read a Condition";
+                operation.Description = "Returns a Condition by its FHIR logical ID.";
+                break;
+            case nameof(ConditionController.Search):
+                operation.Summary = "Search Conditions";
+                operation.Description =
+                    "Search Conditions by Patient, Encounter, clinical status, verification status, " +
+                    "category, code, onset date and/or recorded date. Filters combine with AND.";
+                SetParameterDescription(operation, "patient", "Patient reference, for example Patient/patient-001.");
+                SetParameterDescription(operation, "encounter", "Encounter reference, for example Encounter/encounter-001.");
+                SetParameterDescription(operation, "clinical-status", "Token search using code or system|code.");
+                SetParameterDescription(operation, "verification-status", "Token search using code or system|code.");
+                SetParameterDescription(operation, "category", "Token search using code or system|code.");
+                SetParameterDescription(operation, "code", "Token search using code or system|code.");
+                SetParameterDescription(operation, "onset-date", "FHIR date search. Supports eq, ne, gt, ge, lt, le, sa and eb prefixes.");
+                SetParameterDescription(operation, "recorded-date", "FHIR date search. Supports eq, ne, gt, ge, lt, le, sa and eb prefixes.");
+                SetConditionSearchExample(operation);
+                break;
+            case nameof(ConditionController.Create):
+                operation.Summary = "Create a Condition";
+                operation.Description = "Creates a Condition from a FHIR R4 JSON resource.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(Condition),
+                    "FHIR R4 Condition resource.",
+                    ConditionExample);
+                break;
+            case nameof(ConditionController.Update):
+                operation.Summary = "Update a Condition";
+                operation.Description = "Updates a Condition; its ID must match the URL ID.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(Condition),
+                    "FHIR R4 Condition resource.",
+                    ConditionExample);
+                break;
+        }
+    }
+
+    private static void SetObservationOperation(
+        OpenApiOperation operation,
+        OperationFilterContext context,
+        string actionName)
+    {
+        switch (actionName)
+        {
+            case nameof(ObservationController.GetById):
+                operation.Summary = "Read an Observation";
+                operation.Description = "Returns an Observation by its FHIR logical ID.";
+                break;
+            case nameof(ObservationController.Search):
+                operation.Summary = "Search Observations";
+                operation.Description =
+                    "Search Observations by Patient, Encounter, category, code, status, date and/or subject. " +
+                    "Filters combine with AND.";
+                SetParameterDescription(operation, "patient", "Patient reference, for example Patient/patient-001.");
+                SetParameterDescription(operation, "encounter", "Encounter reference, for example Encounter/encounter-001.");
+                SetParameterDescription(operation, "category", "Token search using code or system|code.");
+                SetParameterDescription(operation, "code", "Token search using code or system|code.");
+                SetParameterDescription(operation, "status", "Observation status token; system|code may use the FHIR Observation status system.");
+                SetParameterDescription(operation, "date", "FHIR date search against Observation.effective; supports eq, ne, gt, ge, lt, le, sa and eb.");
+                SetParameterDescription(operation, "subject", "Resource reference, for example Patient/patient-001.");
+                SetObservationSearchExample(operation);
+                break;
+            case nameof(ObservationController.Create):
+                operation.Summary = "Create an Observation";
+                operation.Description = "Creates an Observation from a FHIR R4 JSON resource.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(Observation),
+                    "FHIR R4 Observation resource.",
+                    ObservationExample);
+                break;
+            case nameof(ObservationController.Update):
+                operation.Summary = "Update an Observation";
+                operation.Description = "Updates an Observation; its ID must match the URL ID.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(Observation),
+                    "FHIR R4 Observation resource.",
+                    ObservationExample);
+                break;
+        }
+    }
+
+    private static void SetAllergyIntoleranceOperation(
+        OpenApiOperation operation,
+        OperationFilterContext context,
+        string actionName)
+    {
+        switch (actionName)
+        {
+            case nameof(AllergyIntoleranceController.GetById):
+                operation.Summary = "Read an AllergyIntolerance";
+                operation.Description = "Returns an AllergyIntolerance by its FHIR logical ID.";
+                break;
+            case nameof(AllergyIntoleranceController.Search):
+                operation.Summary = "Search AllergyIntolerances";
+                operation.Description =
+                    "Search AllergyIntolerances by Patient, clinical status, verification status, type, " +
+                    "category, criticality, code and/or reaction onset. Filters combine with AND.";
+                SetParameterDescription(operation, "patient", "Patient reference, for example Patient/patient-001.");
+                SetParameterDescription(operation, "clinical-status", "Token search using code or system|code.");
+                SetParameterDescription(operation, "verification-status", "Token search using code or system|code.");
+                SetParameterDescription(operation, "type", "Token search for allergy or intolerance; system|code may use the FHIR type system.");
+                SetParameterDescription(operation, "category", "Token search for food, medication, environment or biologic.");
+                SetParameterDescription(operation, "criticality", "Token search for low, high or unable-to-assess.");
+                SetParameterDescription(operation, "code", "Token search using code or system|code.");
+                SetParameterDescription(operation, "onset", "FHIR date search over reaction onset; supports eq, ne, gt, ge, lt, le, sa and eb.");
+                SetAllergyIntoleranceSearchExample(operation);
+                break;
+            case nameof(AllergyIntoleranceController.Create):
+                operation.Summary = "Create an AllergyIntolerance";
+                operation.Description = "Creates an AllergyIntolerance from a FHIR R4 JSON resource.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(AllergyIntolerance),
+                    "FHIR R4 AllergyIntolerance resource.",
+                    AllergyIntoleranceExample);
+                break;
+            case nameof(AllergyIntoleranceController.Update):
+                operation.Summary = "Update an AllergyIntolerance";
+                operation.Description = "Updates an AllergyIntolerance; its ID must match the URL ID.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(AllergyIntolerance),
+                    "FHIR R4 AllergyIntolerance resource.",
+                    AllergyIntoleranceExample);
+                break;
+        }
+    }
+
     private static void SetParameterDescription(
         OpenApiOperation operation,
         string name,
@@ -480,6 +638,21 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
     private static void SetEndpointSearchExample(OpenApiOperation operation)
     {
         SetSearchExample(operation, EndpointSearchExample);
+    }
+
+    private static void SetConditionSearchExample(OpenApiOperation operation)
+    {
+        SetSearchExample(operation, ConditionSearchExample);
+    }
+
+    private static void SetObservationSearchExample(OpenApiOperation operation)
+    {
+        SetSearchExample(operation, ObservationSearchExample);
+    }
+
+    private static void SetAllergyIntoleranceSearchExample(OpenApiOperation operation)
+    {
+        SetSearchExample(operation, AllergyIntoleranceSearchExample);
     }
 
     private static void SetSearchExample(
@@ -869,6 +1042,185 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
     private static JsonNode EndpointSearchExample()
     {
         return SearchBundleExample(EndpointExample());
+    }
+
+    private static JsonNode ConditionExample()
+    {
+        return JsonNode.Parse(
+            """
+            {
+              "resourceType": "Condition",
+              "id": "condition-001",
+              "identifier": [
+                {
+                  "system": "https://aroconnex.tech/condition-id",
+                  "value": "COND-1001"
+                }
+              ],
+              "clinicalStatus": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+                    "code": "active"
+                  }
+                ]
+              },
+              "verificationStatus": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+                    "code": "confirmed"
+                  }
+                ]
+              },
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                      "code": "problem-list-item"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://snomed.info/sct",
+                    "code": "44054006",
+                    "display": "Type 2 diabetes mellitus"
+                  }
+                ]
+              },
+              "subject": {
+                "reference": "Patient/patient-001"
+              },
+              "encounter": {
+                "reference": "Encounter/encounter-001"
+              },
+              "onsetDateTime": "2024-08-15",
+              "recordedDate": "2024-08-15"
+            }
+            """)!;
+    }
+
+    private static JsonNode ConditionSearchExample()
+    {
+        return SearchBundleExample(ConditionExample());
+    }
+
+    private static JsonNode ObservationExample()
+    {
+        return JsonNode.Parse(
+            """
+            {
+              "resourceType": "Observation",
+              "id": "observation-001",
+              "status": "final",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                      "code": "vital-signs"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "8867-4",
+                    "display": "Heart rate"
+                  }
+                ]
+              },
+              "subject": {
+                "reference": "Patient/patient-001"
+              },
+              "encounter": {
+                "reference": "Encounter/encounter-001"
+              },
+              "effectiveDateTime": "2025-02-01T10:15:00Z",
+              "valueQuantity": {
+                "value": 72,
+                "unit": "beats/minute",
+                "system": "http://unitsofmeasure.org"
+              }
+            }
+            """)!;
+    }
+
+    private static JsonNode ObservationSearchExample()
+    {
+        return SearchBundleExample(ObservationExample());
+    }
+
+    private static JsonNode AllergyIntoleranceExample()
+    {
+        return JsonNode.Parse(
+            """
+            {
+              "resourceType": "AllergyIntolerance",
+              "id": "allergyintolerance-001",
+              "clinicalStatus": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+                    "code": "active"
+                  }
+                ]
+              },
+              "verificationStatus": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+                    "code": "confirmed"
+                  }
+                ]
+              },
+              "type": "allergy",
+              "category": ["medication"],
+              "criticality": "high",
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://snomed.info/sct",
+                    "code": "91936005",
+                    "display": "Allergy to penicillin"
+                  }
+                ]
+              },
+              "patient": {
+                "reference": "Patient/patient-001"
+              },
+              "encounter": {
+                "reference": "Encounter/encounter-001"
+              },
+              "reaction": [
+                {
+                  "onset": "2024-06-03",
+                  "manifestation": [
+                    {
+                      "coding": [
+                        {
+                          "system": "http://snomed.info/sct",
+                          "code": "39579001",
+                          "display": "Anaphylactic reaction"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+            """)!;
+    }
+
+    private static JsonNode AllergyIntoleranceSearchExample()
+    {
+        return SearchBundleExample(AllergyIntoleranceExample());
     }
 
     private static JsonNode SearchBundleExample(JsonNode resource)

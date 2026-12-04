@@ -16,18 +16,18 @@ parameters. CRUD support does not imply complete FHIR R4 conformance.
 | Location | Yes | Yes | Yes | Yes | `identifier` (token), `name` (partial string), `status` (token), `organization` (reference), `partof` (reference) | Mock | Yes | Yes | No automated test project; runtime smoke-tested for this batch | No address, near, type, or other Location searches. |
 | HealthcareService | Yes | Yes | Yes | Yes | `identifier` (token), `name` (partial string), `active` (token), `organization` (reference), `location` (reference), `endpoint` (reference), `service-type` (token) | Mock | Yes | Yes | No automated test project; runtime smoke-tested for this batch | No category, specialty, program, coverage-area, or other HealthcareService searches. |
 | Endpoint | Yes | Yes | Yes | Yes | `identifier` (token), `name` (partial string), `status` (token), `connection-type` (token), `organization` (reference) | Mock | Yes | Yes | No automated test project; runtime smoke-tested for this batch | No address, payload-type, or other Endpoint searches. |
+| Condition | Yes | Yes | Yes | Yes | `patient` (reference), `encounter` (reference), `clinical-status` (token), `verification-status` (token), `category` (token), `code` (token), `onset-date` (date), `recorded-date` (date) | Mock | Yes | Yes | No automated test project; runtime smoke-tested for this batch | FHIR date prefixes supported except `ap`; onset search supports dateTime and Period. |
+| Observation | Yes | Yes | Yes | Yes | `patient` (reference), `encounter` (reference), `category` (token), `code` (token), `status` (token), `date` (date), `subject` (reference) | Mock | Yes | Yes | No automated test project; runtime smoke-tested for this batch | FHIR date prefixes supported except `ap`; effective date search supports dateTime, instant, Period, and Timing.event values. |
+| AllergyIntolerance | Yes | Yes | Yes | Yes | `patient` (reference), `clinical-status` (token), `verification-status` (token), `type` (token), `category` (token), `criticality` (token), `code` (token), `onset` (date) | Mock | Yes | Yes | No automated test project; runtime smoke-tested for this batch | `onset` searches `reaction.onset` per the R4 definition; FHIR date prefix `ap` is unsupported. |
 
 ## Planned resources
 
-These resources have not been implemented. Interactions, search parameters,
+The following batches have not been implemented. Interactions, search parameters,
 adapters, CapabilityStatement entries, Swagger documentation, and test coverage
 remain pending.
 
 | Batch | Resource | Read | Search | Create | Update | Supported search parameters | Adapter | CapabilityStatement | Swagger | Automated test coverage | Known limitations |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 2 - Clinical data | Condition | No | No | No | No | Not scoped | No | No | No | None | Not started. |
-| 2 - Clinical data | Observation | No | No | No | No | Not scoped | No | No | No | None | Not started. |
-| 2 - Clinical data | AllergyIntolerance | No | No | No | No | Not scoped | No | No | No | None | Not started. |
 | 3 - Medication management | Medication | No | No | No | No | Not scoped | No | No | No | None | Not started. |
 | 3 - Medication management | MedicationRequest | No | No | No | No | Not scoped | No | No | No | None | Not started. |
 | 3 - Medication management | MedicationStatement | No | No | No | No | Not scoped | No | No | No | None | Not started. |
@@ -51,10 +51,17 @@ remain pending.
   stops.
 - The REST adapter currently contains no concrete resource adapters. Resource
   operations are available through the Mock provider only.
-- Batch 1 search accepts one value per parameter. Comma-separated OR lists,
+- Batch 1 and Batch 2 search accept one value per parameter. Comma-separated OR lists,
   search modifiers, chained searches, `_include`, `_revinclude`, sorting, and
-  paging are not implemented. Batch 1 controllers return an OperationOutcome
-  for unknown query parameters and unsupported comma-separated values.
+  paging are not implemented. Batch 1 and Batch 2 controllers return an
+  OperationOutcome for unknown query parameters and unsupported comma-separated values.
+- Batch 2 date searches support `eq`, `ne`, `gt`, `ge`, `lt`, `le`, `sa`, and
+  `eb`; approximate (`ap`) searches are rejected. Observation date matching
+  covers `effectiveDateTime`, `effectiveInstant`, `effectivePeriod`, and
+  `effectiveTiming.event`; it does not inspect Timing repeat bounds.
+- Batch 2 token searches support code-only and `system|code`/system-only
+  forms where the resource element carries a Coding. Primitive AllergyIntolerance
+  tokens accept only the standard code system for that element.
 - String searches in the current Mock implementations use
   case-insensitive substring matching.
 - Search results and CRUD operations do not perform terminology validation or
