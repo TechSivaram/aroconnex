@@ -18,6 +18,10 @@ public static class DependencyInjection
         services.AddSingleton<IConditionAdapter, MockConditionAdapter>();
         services.AddSingleton<IObservationAdapter, MockObservationAdapter>();
         services.AddSingleton<IAllergyIntoleranceAdapter, MockAllergyIntoleranceAdapter>();
+        services.AddSingleton<IMedicationAdapter, MockMedicationAdapter>();
+        services.AddSingleton<IMedicationRequestAdapter, MockMedicationRequestAdapter>();
+        services.AddSingleton<IMedicationStatementAdapter, MockMedicationStatementAdapter>();
+        services.AddSingleton<IMedicationAdministrationAdapter, MockMedicationAdministrationAdapter>();
 
         return services;
     }

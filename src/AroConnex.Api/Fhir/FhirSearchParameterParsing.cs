@@ -43,6 +43,16 @@ internal static class FhirSearchParameterParsing
         return true;
     }
 
+    public static bool TryParseToken(
+        string? token,
+        string expectedSystem,
+        out string? system,
+        out string? code)
+    {
+        return TryParseToken(token, out system, out code) &&
+               (system is null || string.Equals(system, expectedSystem, StringComparison.Ordinal));
+    }
+
     public static bool TryParseReference(
         string? reference,
         string? expectedResourceType,
@@ -102,6 +112,21 @@ internal static class FhirSearchParameterParsing
 
         normalizedReference = $"{resourceType}/{id}";
         return true;
+    }
+
+    public static bool TryParseReferenceToAny(
+        string? reference,
+        IReadOnlyCollection<string> expectedResourceTypes,
+        out string? normalizedReference)
+    {
+        if (!TryParseReference(reference, null, out normalizedReference))
+            return false;
+        if (normalizedReference is null)
+            return true;
+
+        var resourceType = normalizedReference.Split('/')[0];
+        return expectedResourceTypes.Any(expected =>
+            string.Equals(resourceType, expected, StringComparison.OrdinalIgnoreCase));
     }
 
     public static bool TryParseDate(

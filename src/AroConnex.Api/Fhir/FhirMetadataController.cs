@@ -671,6 +671,341 @@ public class FhirMetadataController : ControllerBase
                                     Documentation = "Search by reaction onset date."
                                 }
                             ]
+                        },
+                        new CapabilityStatement.ResourceComponent
+                        {
+                            Type = ResourceType.Medication.ToString(),
+                            Interaction =
+                            [
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Read
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.SearchType
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Create
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Update
+                                }
+                            ],
+                            SearchParam =
+                            [
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "code",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-code",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Medication code."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "form",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Medication-form",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Medication form."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "ingredient",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Medication-ingredient",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by referenced Medication or Substance ingredient."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "ingredient-code",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Medication-ingredient-code",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by coded Medication ingredient."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "manufacturer",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Medication-manufacturer",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by manufacturer Organization reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "status",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Medication-status",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Medication status."
+                                }
+                            ]
+                        },
+                        new CapabilityStatement.ResourceComponent
+                        {
+                            Type = ResourceType.MedicationRequest.ToString(),
+                            Interaction =
+                            [
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Read
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.SearchType
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Create
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Update
+                                }
+                            ],
+                            SearchParam =
+                            [
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "patient",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-patient",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Patient subject reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "encounter",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/medications-encounter",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Encounter reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "authoredon",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/MedicationRequest-authoredon",
+                                    Type = SearchParamType.Date,
+                                    Documentation = "Search by the date the request was authored."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "status",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/medications-status",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by MedicationRequest status."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "intent",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/MedicationRequest-intent",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by MedicationRequest intent."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "category",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/MedicationRequest-category",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by MedicationRequest category."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "code",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-code",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by coded medication concept."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "requester",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/MedicationRequest-requester",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by requester reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "medication",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/medications-medication",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by referenced Medication."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "subject",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/MedicationRequest-subject",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by subject reference."
+                                }
+                            ]
+                        },
+                        new CapabilityStatement.ResourceComponent
+                        {
+                            Type = ResourceType.MedicationStatement.ToString(),
+                            Interaction =
+                            [
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Read
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.SearchType
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Create
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Update
+                                }
+                            ],
+                            SearchParam =
+                            [
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "patient",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-patient",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Patient subject reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "status",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/medications-status",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by MedicationStatement status."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "medication",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/medications-medication",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by referenced Medication."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "effective",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/MedicationStatement-effective",
+                                    Type = SearchParamType.Date,
+                                    Documentation = "Search by clinically relevant medication effective time."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "source",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/MedicationStatement-source",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by information source reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "subject",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/MedicationStatement-subject",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by subject reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "category",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/MedicationStatement-category",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by MedicationStatement category."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "code",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-code",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by coded medication concept."
+                                }
+                            ]
+                        },
+                        new CapabilityStatement.ResourceComponent
+                        {
+                            Type = ResourceType.MedicationAdministration.ToString(),
+                            Interaction =
+                            [
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Read
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.SearchType
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Create
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Update
+                                }
+                            ],
+                            SearchParam =
+                            [
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "patient",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-patient",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Patient subject reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "context",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/MedicationAdministration-context",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Encounter or EpisodeOfCare context."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "effective-time",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/MedicationAdministration-effective-time",
+                                    Type = SearchParamType.Date,
+                                    Documentation = "Search by medication administration effective time."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "medication",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/medications-medication",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by referenced Medication."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "status",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/medications-status",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by MedicationAdministration status."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "subject",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/MedicationAdministration-subject",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by subject reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "request",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/MedicationAdministration-request",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by MedicationRequest reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "performer",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/MedicationAdministration-performer",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by performer reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "code",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-code",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by coded medication concept."
+                                }
+                            ]
                         }
                     ]
                 }

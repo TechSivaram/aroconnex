@@ -61,6 +61,22 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
         {
             SetAllergyIntoleranceOperation(operation, context, actionName);
         }
+        else if (controllerType == typeof(MedicationController))
+        {
+            SetMedicationOperation(operation, context, actionName);
+        }
+        else if (controllerType == typeof(MedicationRequestController))
+        {
+            SetMedicationRequestOperation(operation, context, actionName);
+        }
+        else if (controllerType == typeof(MedicationStatementController))
+        {
+            SetMedicationStatementOperation(operation, context, actionName);
+        }
+        else if (controllerType == typeof(MedicationAdministrationController))
+        {
+            SetMedicationAdministrationOperation(operation, context, actionName);
+        }
         else if (controllerType == typeof(FhirMetadataController))
         {
             operation.Summary = "Get FHIR capability metadata";
@@ -537,6 +553,215 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
         }
     }
 
+    private static void SetMedicationOperation(
+        OpenApiOperation operation,
+        OperationFilterContext context,
+        string actionName)
+    {
+        switch (actionName)
+        {
+            case nameof(MedicationController.GetById):
+                operation.Summary = "Read a Medication";
+                operation.Description = "Returns a Medication by its FHIR logical ID.";
+                break;
+            case nameof(MedicationController.Search):
+                operation.Summary = "Search Medications";
+                operation.Description =
+                    "Search Medications by code, form, ingredient, ingredient code, manufacturer and/or status. " +
+                    "Multiple supplied parameters are combined with AND.";
+                SetParameterDescription(operation, "code", "Token search using code or system|code.");
+                SetParameterDescription(operation, "form", "Token search using code or system|code.");
+                SetParameterDescription(
+                    operation,
+                    "ingredient",
+                    "Ingredient reference, for example Medication/medication-001 or Substance/substance-001.");
+                SetParameterDescription(
+                    operation,
+                    "ingredient-code",
+                    "Token search against CodeableConcept ingredients using code or system|code.");
+                SetParameterDescription(
+                    operation,
+                    "manufacturer",
+                    "Organization reference, for example Organization/organization-001.");
+                SetParameterDescription(
+                    operation,
+                    "status",
+                    "Medication status token: active, inactive, or entered-in-error.");
+                SetMedicationSearchExample(operation);
+                break;
+            case nameof(MedicationController.Create):
+                operation.Summary = "Create a Medication";
+                operation.Description = "Creates a Medication from a FHIR R4 JSON resource.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(Medication),
+                    "FHIR R4 Medication resource.",
+                    MedicationExample);
+                break;
+            case nameof(MedicationController.Update):
+                operation.Summary = "Update a Medication";
+                operation.Description = "Updates a Medication; its ID must match the URL ID.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(Medication),
+                    "FHIR R4 Medication resource.",
+                    MedicationExample);
+                break;
+        }
+    }
+
+    private static void SetMedicationRequestOperation(
+        OpenApiOperation operation,
+        OperationFilterContext context,
+        string actionName)
+    {
+        switch (actionName)
+        {
+            case nameof(MedicationRequestController.GetById):
+                operation.Summary = "Read a MedicationRequest";
+                operation.Description = "Returns a MedicationRequest by its FHIR logical ID.";
+                break;
+            case nameof(MedicationRequestController.Search):
+                operation.Summary = "Search MedicationRequests";
+                operation.Description =
+                    "Search MedicationRequests by Patient, Encounter, authored date, status, intent, category, " +
+                    "medication code/reference, requester and/or subject. Filters combine with AND.";
+                SetParameterDescription(operation, "patient", "Patient reference, for example Patient/patient-001.");
+                SetParameterDescription(operation, "encounter", "Encounter reference, for example Encounter/encounter-001.");
+                SetParameterDescription(operation, "authoredon", "FHIR date search; supports eq, ne, gt, ge, lt, le, sa and eb.");
+                SetParameterDescription(operation, "status", "MedicationRequest status token using code or system|code.");
+                SetParameterDescription(operation, "intent", "MedicationRequest intent token using code or system|code.");
+                SetParameterDescription(operation, "category", "Token search using code or system|code.");
+                SetParameterDescription(operation, "code", "Token search against a coded medication concept.");
+                SetParameterDescription(operation, "requester", "Requester reference, for example Practitioner/practitioner-001.");
+                SetParameterDescription(operation, "medication", "Medication reference, for example Medication/medication-001.");
+                SetParameterDescription(operation, "subject", "Subject reference, for example Patient/patient-001.");
+                SetMedicationRequestSearchExample(operation);
+                break;
+            case nameof(MedicationRequestController.Create):
+                operation.Summary = "Create a MedicationRequest";
+                operation.Description = "Creates a MedicationRequest from a FHIR R4 JSON resource.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(MedicationRequest),
+                    "FHIR R4 MedicationRequest resource.",
+                    MedicationRequestExample);
+                break;
+            case nameof(MedicationRequestController.Update):
+                operation.Summary = "Update a MedicationRequest";
+                operation.Description = "Updates a MedicationRequest; its ID must match the URL ID.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(MedicationRequest),
+                    "FHIR R4 MedicationRequest resource.",
+                    MedicationRequestExample);
+                break;
+        }
+    }
+
+    private static void SetMedicationStatementOperation(
+        OpenApiOperation operation,
+        OperationFilterContext context,
+        string actionName)
+    {
+        switch (actionName)
+        {
+            case nameof(MedicationStatementController.GetById):
+                operation.Summary = "Read a MedicationStatement";
+                operation.Description = "Returns a MedicationStatement by its FHIR logical ID.";
+                break;
+            case nameof(MedicationStatementController.Search):
+                operation.Summary = "Search MedicationStatements";
+                operation.Description =
+                    "Search MedicationStatements by Patient, status, medication, effective time, source, subject, " +
+                    "category and/or code. Filters combine with AND.";
+                SetParameterDescription(operation, "patient", "Patient reference, for example Patient/patient-001.");
+                SetParameterDescription(operation, "status", "MedicationStatement status token using code or system|code.");
+                SetParameterDescription(operation, "medication", "Medication reference, for example Medication/medication-001.");
+                SetParameterDescription(operation, "effective", "FHIR date search; supports eq, ne, gt, ge, lt, le, sa and eb.");
+                SetParameterDescription(operation, "source", "Information source reference, for example Practitioner/practitioner-001.");
+                SetParameterDescription(operation, "subject", "Subject reference, for example Patient/patient-001.");
+                SetParameterDescription(operation, "category", "Token search using code or system|code.");
+                SetParameterDescription(operation, "code", "Token search against a coded medication concept.");
+                SetMedicationStatementSearchExample(operation);
+                break;
+            case nameof(MedicationStatementController.Create):
+                operation.Summary = "Create a MedicationStatement";
+                operation.Description = "Creates a MedicationStatement from a FHIR R4 JSON resource.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(MedicationStatement),
+                    "FHIR R4 MedicationStatement resource.",
+                    MedicationStatementExample);
+                break;
+            case nameof(MedicationStatementController.Update):
+                operation.Summary = "Update a MedicationStatement";
+                operation.Description = "Updates a MedicationStatement; its ID must match the URL ID.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(MedicationStatement),
+                    "FHIR R4 MedicationStatement resource.",
+                    MedicationStatementExample);
+                break;
+        }
+    }
+
+    private static void SetMedicationAdministrationOperation(
+        OpenApiOperation operation,
+        OperationFilterContext context,
+        string actionName)
+    {
+        switch (actionName)
+        {
+            case nameof(MedicationAdministrationController.GetById):
+                operation.Summary = "Read a MedicationAdministration";
+                operation.Description = "Returns a MedicationAdministration by its FHIR logical ID.";
+                break;
+            case nameof(MedicationAdministrationController.Search):
+                operation.Summary = "Search MedicationAdministrations";
+                operation.Description =
+                    "Search MedicationAdministrations by Patient, context, effective time, medication, status, " +
+                    "subject, request, performer and/or code. Filters combine with AND.";
+                SetParameterDescription(operation, "patient", "Patient reference, for example Patient/patient-001.");
+                SetParameterDescription(operation, "context", "Encounter or EpisodeOfCare reference.");
+                SetParameterDescription(operation, "effective-time", "FHIR date search; supports eq, ne, gt, ge, lt, le, sa and eb.");
+                SetParameterDescription(operation, "medication", "Medication reference, for example Medication/medication-001.");
+                SetParameterDescription(operation, "status", "MedicationAdministration status token using code or system|code.");
+                SetParameterDescription(operation, "subject", "Subject reference, for example Patient/patient-001.");
+                SetParameterDescription(operation, "request", "MedicationRequest reference.");
+                SetParameterDescription(operation, "performer", "Performer reference, for example Practitioner/practitioner-001.");
+                SetParameterDescription(operation, "code", "Token search against a coded medication concept.");
+                SetMedicationAdministrationSearchExample(operation);
+                break;
+            case nameof(MedicationAdministrationController.Create):
+                operation.Summary = "Create a MedicationAdministration";
+                operation.Description = "Creates a MedicationAdministration from a FHIR R4 JSON resource.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(MedicationAdministration),
+                    "FHIR R4 MedicationAdministration resource.",
+                    MedicationAdministrationExample);
+                break;
+            case nameof(MedicationAdministrationController.Update):
+                operation.Summary = "Update a MedicationAdministration";
+                operation.Description = "Updates a MedicationAdministration; its ID must match the URL ID.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(MedicationAdministration),
+                    "FHIR R4 MedicationAdministration resource.",
+                    MedicationAdministrationExample);
+                break;
+        }
+    }
+
     private static void SetParameterDescription(
         OpenApiOperation operation,
         string name,
@@ -653,6 +878,26 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
     private static void SetAllergyIntoleranceSearchExample(OpenApiOperation operation)
     {
         SetSearchExample(operation, AllergyIntoleranceSearchExample);
+    }
+
+    private static void SetMedicationSearchExample(OpenApiOperation operation)
+    {
+        SetSearchExample(operation, MedicationSearchExample);
+    }
+
+    private static void SetMedicationRequestSearchExample(OpenApiOperation operation)
+    {
+        SetSearchExample(operation, MedicationRequestSearchExample);
+    }
+
+    private static void SetMedicationStatementSearchExample(OpenApiOperation operation)
+    {
+        SetSearchExample(operation, MedicationStatementSearchExample);
+    }
+
+    private static void SetMedicationAdministrationSearchExample(OpenApiOperation operation)
+    {
+        SetSearchExample(operation, MedicationAdministrationSearchExample);
     }
 
     private static void SetSearchExample(
@@ -1221,6 +1466,190 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
     private static JsonNode AllergyIntoleranceSearchExample()
     {
         return SearchBundleExample(AllergyIntoleranceExample());
+    }
+
+    private static JsonNode MedicationExample()
+    {
+        return JsonNode.Parse(
+            """
+            {
+              "resourceType": "Medication",
+              "id": "medication-001",
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+                    "code": "308191",
+                    "display": "Amoxicillin 500 mg oral capsule"
+                  }
+                ]
+              },
+              "status": "active",
+              "manufacturer": {
+                "reference": "Organization/organization-001"
+              },
+              "form": {
+                "coding": [
+                  {
+                    "system": "http://snomed.info/sct",
+                    "code": "385055001",
+                    "display": "Capsule"
+                  }
+                ]
+              },
+              "ingredient": [
+                {
+                  "itemCodeableConcept": {
+                    "coding": [
+                      {
+                        "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+                        "code": "723",
+                        "display": "Amoxicillin"
+                      }
+                    ]
+                  },
+                  "isActive": true
+                }
+              ]
+            }
+            """)!;
+    }
+
+    private static JsonNode MedicationSearchExample()
+    {
+        return SearchBundleExample(MedicationExample());
+    }
+
+    private static JsonNode MedicationRequestExample()
+    {
+        return JsonNode.Parse(
+            """
+            {
+              "resourceType": "MedicationRequest",
+              "id": "medicationrequest-001",
+              "status": "active",
+              "intent": "order",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+                      "code": "outpatient",
+                      "display": "Outpatient"
+                    }
+                  ]
+                }
+              ],
+              "medicationReference": {
+                "reference": "Medication/medication-001"
+              },
+              "subject": {
+                "reference": "Patient/patient-001"
+              },
+              "encounter": {
+                "reference": "Encounter/encounter-001"
+              },
+              "authoredOn": "2025-02-01T10:00:00Z",
+              "requester": {
+                "reference": "Practitioner/practitioner-001"
+              },
+              "dosageInstruction": [
+                {
+                  "text": "Take as directed by the prescribing clinician."
+                }
+              ]
+            }
+            """)!;
+    }
+
+    private static JsonNode MedicationRequestSearchExample()
+    {
+        return SearchBundleExample(MedicationRequestExample());
+    }
+
+    private static JsonNode MedicationStatementExample()
+    {
+        return JsonNode.Parse(
+            """
+            {
+              "resourceType": "MedicationStatement",
+              "id": "medicationstatement-001",
+              "status": "active",
+              "category": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/medication-statement-category",
+                    "code": "community",
+                    "display": "Community"
+                  }
+                ]
+              },
+              "medicationReference": {
+                "reference": "Medication/medication-001"
+              },
+              "subject": {
+                "reference": "Patient/patient-001"
+              },
+              "effectiveDateTime": "2025-02-01",
+              "informationSource": {
+                "reference": "Practitioner/practitioner-001"
+              },
+              "dosage": [
+                {
+                  "text": "Patient-reported use reviewed during medication reconciliation."
+                }
+              ]
+            }
+            """)!;
+    }
+
+    private static JsonNode MedicationStatementSearchExample()
+    {
+        return SearchBundleExample(MedicationStatementExample());
+    }
+
+    private static JsonNode MedicationAdministrationExample()
+    {
+        return JsonNode.Parse(
+            """
+            {
+              "resourceType": "MedicationAdministration",
+              "id": "medicationadministration-001",
+              "status": "completed",
+              "medicationReference": {
+                "reference": "Medication/medication-001"
+              },
+              "subject": {
+                "reference": "Patient/patient-001"
+              },
+              "context": {
+                "reference": "Encounter/encounter-001"
+              },
+              "effectiveDateTime": "2025-02-01T10:15:00Z",
+              "performer": [
+                {
+                  "actor": {
+                    "reference": "Practitioner/practitioner-001"
+                  }
+                }
+              ],
+              "request": {
+                "reference": "MedicationRequest/medicationrequest-001"
+              },
+              "dosage": {
+                "text": "Administered according to the active medication order.",
+                "dose": {
+                  "value": 500,
+                  "unit": "mg"
+                }
+              }
+            }
+            """)!;
+    }
+
+    private static JsonNode MedicationAdministrationSearchExample()
+    {
+        return SearchBundleExample(MedicationAdministrationExample());
     }
 
     private static JsonNode SearchBundleExample(JsonNode resource)
