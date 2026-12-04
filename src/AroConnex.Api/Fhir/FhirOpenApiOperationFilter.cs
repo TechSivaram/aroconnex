@@ -28,6 +28,10 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
         {
             SetEncounterOperation(operation, context, actionName);
         }
+        else if (controllerType == typeof(PractitionerController))
+        {
+            SetPractitionerOperation(operation, context, actionName);
+        }
         else if (controllerType == typeof(FhirMetadataController))
         {
             operation.Summary = "Get FHIR capability metadata";
@@ -122,6 +126,61 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
         }
     }
 
+    private static void SetPractitionerOperation(
+        OpenApiOperation operation,
+        OperationFilterContext context,
+        string actionName)
+    {
+        switch (actionName)
+        {
+            case nameof(PractitionerController.GetById):
+                operation.Summary = "Read a Practitioner";
+                operation.Description = "Returns a Practitioner by its FHIR logical ID.";
+                break;
+            case nameof(PractitionerController.Search):
+                operation.Summary = "Search Practitioners";
+                operation.Description =
+                    "Search Practitioners by identifier, name and/or active status. " +
+                    "Multiple supplied parameters are combined.";
+                SetParameterDescription(
+                    operation,
+                    "identifier",
+                    "FHIR token search. Supported formats: value (any system), " +
+                    "system|value, system| (any value from a system), and |value (value without a system).");
+                SetParameterDescription(
+                    operation,
+                    "name",
+                    "Partial, case-insensitive match across Practitioner given name, family name and name text.");
+                SetParameterDescription(
+                    operation,
+                    "active",
+                    "FHIR token search for true or false.");
+                SetPractitionerSearchExample(operation);
+                break;
+            case nameof(PractitionerController.Create):
+                operation.Summary = "Create a Practitioner";
+                operation.Description = "Creates a Practitioner from a FHIR R4 JSON resource.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(Practitioner),
+                    "FHIR R4 Practitioner resource.",
+                    PractitionerExample);
+                break;
+            case nameof(PractitionerController.Update):
+                operation.Summary = "Update a Practitioner";
+                operation.Description =
+                    "Updates a Practitioner; the resource ID must match the URL ID.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(Practitioner),
+                    "FHIR R4 Practitioner resource.",
+                    PractitionerExample);
+                break;
+        }
+    }
+
     private static void SetParameterDescription(
         OpenApiOperation operation,
         string name,
@@ -177,6 +236,21 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
         {
             if (content is not null)
                 content.Example = EncounterSearchExample();
+        }
+    }
+
+    private static void SetPractitionerSearchExample(OpenApiOperation operation)
+    {
+        var responses = operation.Responses;
+        if (responses is null ||
+            !responses.TryGetValue("200", out var response) ||
+            response?.Content is null)
+            return;
+
+        foreach (var content in response.Content.Values)
+        {
+            if (content is not null)
+                content.Example = PractitionerSearchExample();
         }
     }
 
@@ -270,6 +344,74 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
             """.Replace(
                 "ENCOUNTER_RESOURCE",
                 encounter.ToJsonString(),
+                StringComparison.Ordinal);
+
+        return JsonNode.Parse(example)!;
+    }
+
+    private static JsonNode PractitionerExample()
+    {
+        return JsonNode.Parse(
+            """
+            {
+              "resourceType": "Practitioner",
+              "id": "practitioner-001",
+              "identifier": [
+                {
+                  "system": "https://aroconnex.tech/provider-id",
+                  "value": "PRAC-1001"
+                }
+              ],
+              "active": true,
+              "name": [
+                {
+                  "use": "official",
+                  "text": "Dr. Lina Shah",
+                  "family": "Shah",
+                  "given": ["Lina"]
+                }
+              ],
+              "telecom": [
+                {
+                  "system": "email",
+                  "value": "lina.shah@example.org",
+                  "use": "work"
+                }
+              ],
+              "gender": "female",
+              "birthDate": "1982-05-14",
+              "qualification": [
+                {
+                  "code": {
+                    "text": "Family medicine"
+                  }
+                }
+              ]
+            }
+            """)!;
+    }
+
+    private static JsonNode PractitionerSearchExample()
+    {
+        var practitioner = PractitionerExample();
+        var example =
+            """
+            {
+              "resourceType": "Bundle",
+              "type": "searchset",
+              "total": 1,
+              "entry": [
+                {
+                  "resource": PRACTITIONER_RESOURCE,
+                  "search": {
+                    "mode": "match"
+                  }
+                }
+              ]
+            }
+            """.Replace(
+                "PRACTITIONER_RESOURCE",
+                practitioner.ToJsonString(),
                 StringComparison.Ordinal);
 
         return JsonNode.Parse(example)!;

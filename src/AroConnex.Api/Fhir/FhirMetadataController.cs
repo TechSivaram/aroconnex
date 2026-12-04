@@ -130,6 +130,55 @@ public class FhirMetadataController : ControllerBase
                                     Documentation = "Search by Encounter status."
                                 }
                             ]
+                        },
+                        new CapabilityStatement.ResourceComponent
+                        {
+                            Type = ResourceType.Practitioner.ToString(),
+
+                            Interaction =
+                            [
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Read
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.SearchType
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Create
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Update
+                                }
+                            ],
+
+                            SearchParam =
+                            [
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "identifier",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Practitioner-identifier",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Practitioner identifier token."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "name",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Practitioner-name",
+                                    Type = SearchParamType.String,
+                                    Documentation = "Search by Practitioner name."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "active",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Practitioner-active",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Practitioner active status."
+                                }
+                            ]
                         }
                     ]
                 }
