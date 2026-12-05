@@ -7,4 +7,7 @@
     <Project Path="src/AroConnex.Api/AroConnex.Api.csproj" />
     <Project Path="src/AroConnex.Fhir/AroConnex.Fhir.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AroConnex.Tests/AroConnex.Tests.csproj" />
+  </Folder>
 </Solution>

@@ -1,13 +1,15 @@
 using AroConnex.Fhir.Configuration;
 using AroConnex.Api.Fhir;
+using AroConnex.Api.Validation;
 using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-
-builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddScoped<FhirResourceValidator>();
+builder.Services.AddScoped<FhirResourceValidationFilter>();
+builder.Services.AddControllers(options =>
+    options.Filters.AddService<FhirResourceValidationFilter>());
 builder.Services.AddOpenApi();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -26,7 +28,6 @@ builder.Services.AddAroConnexFhir(builder.Configuration);
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -35,9 +36,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
+app.UseMiddleware<FhirExceptionHandlingMiddleware>();
 app.UseAuthorization();
-
 app.MapControllers();
-
 app.Run();

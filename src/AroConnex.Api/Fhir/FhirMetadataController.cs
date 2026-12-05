@@ -44,6 +44,7 @@ public class FhirMetadataController : ControllerBase
                 new CapabilityStatement.RestComponent
                 {
                     Mode = CapabilityStatement.RestfulCapabilityMode.Server,
+                    Documentation = "AroConnex exposes FHIR R4 JSON REST endpoints. Search supports _count (default 20, maximum 100) and the AroConnex-specific _page opaque offset token. Search responses include self, first, previous, next, and last links when applicable. Paging is stateless and does not provide a stable snapshot if upstream data changes between requests. Conditional reads support If-None-Match and If-Modified-Since when Last-Modified metadata is available. Authentication and authorization are not currently configured; deploy only behind a trusted network boundary.",
 
                     Resource =
                     [
@@ -2205,6 +2206,13 @@ public class FhirMetadataController : ControllerBase
                 }
             ]
         };
+
+        // Every resource uses the shared response helper, which implements
+        // conditional GET handling with ETag and Last-Modified headers.
+        foreach (var resource in capabilityStatement.Rest.SelectMany(rest => rest.Resource))
+        {
+            resource.ConditionalRead = CapabilityStatement.ConditionalReadStatus.FullSupport;
+        }
 
         return FhirHttpResponses.Resource(capabilityStatement);
     }
