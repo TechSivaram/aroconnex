@@ -1891,6 +1891,315 @@ public class FhirMetadataController : ControllerBase
                                     Documentation = "Search by section entry resource."
                                 }
                             ]
+                        },
+                        new CapabilityStatement.ResourceComponent
+                        {
+                            Type = ResourceType.Coverage.ToString(),
+                            Interaction =
+                            [
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Read
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.SearchType
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Create
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Update
+                                }
+                            ],
+                            SearchParam =
+                            [
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "identifier",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Coverage-identifier",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Coverage identifier."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "patient",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Coverage-patient",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Coverage beneficiary as a Patient."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "beneficiary",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Coverage-beneficiary",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Coverage beneficiary."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "subscriber",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Coverage-subscriber",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Coverage subscriber."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "policy-holder",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Coverage-policy-holder",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Coverage policy holder."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "payor",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Coverage-payor",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Coverage payor."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "type",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Coverage-type",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Coverage type."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "status",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Coverage-status",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Coverage financial resource status."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "class-type",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Coverage-class-type",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Coverage class type."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "class-value",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Coverage-class-value",
+                                    Type = SearchParamType.String,
+                                    Documentation = "Search by Coverage class value prefix."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "dependent",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Coverage-dependent",
+                                    Type = SearchParamType.String,
+                                    Documentation = "Search by Coverage dependent number prefix."
+                                }
+                            ]
+                        },
+                        new CapabilityStatement.ResourceComponent
+                        {
+                            Type = ResourceType.Claim.ToString(),
+                            Interaction =
+                            [
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Read
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.SearchType
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Create
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Update
+                                }
+                            ],
+                            SearchParam =
+                            [
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "identifier",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Claim-identifier",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Claim identifier."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "patient",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Claim-patient",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Claim patient."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "status",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Claim-status",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Claim financial resource status."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "use",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Claim-use",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Claim use."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "created",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Claim-created",
+                                    Type = SearchParamType.Date,
+                                    Documentation = "Search by Claim creation date."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "insurer",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Claim-insurer",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Claim insurer Organization."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "provider",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Claim-provider",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Claim provider."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "priority",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Claim-priority",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Claim processing priority."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "encounter",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Claim-encounter",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Encounter associated with a Claim item."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "care-team",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Claim-care-team",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Claim care-team provider."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "facility",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Claim-facility",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Claim facility Location."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "item-udi",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Claim-item-udi",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Device referenced as a Claim item UDI."
+                                }
+                            ]
+                        },
+                        new CapabilityStatement.ResourceComponent
+                        {
+                            Type = ResourceType.ExplanationOfBenefit.ToString(),
+                            Interaction =
+                            [
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Read
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.SearchType
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Create
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Update
+                                }
+                            ],
+                            SearchParam =
+                            [
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "identifier",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/ExplanationOfBenefit-identifier",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by ExplanationOfBenefit identifier."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "patient",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/ExplanationOfBenefit-patient",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by ExplanationOfBenefit patient."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "status",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/ExplanationOfBenefit-status",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by ExplanationOfBenefit financial resource status."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "created",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/ExplanationOfBenefit-created",
+                                    Type = SearchParamType.Date,
+                                    Documentation = "Search by ExplanationOfBenefit creation date."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "provider",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/ExplanationOfBenefit-provider",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by ExplanationOfBenefit provider."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "disposition",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/ExplanationOfBenefit-disposition",
+                                    Type = SearchParamType.String,
+                                    Documentation = "Search by ExplanationOfBenefit disposition prefix."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "care-team",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/ExplanationOfBenefit-care-team",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by ExplanationOfBenefit care-team provider."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "facility",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/ExplanationOfBenefit-facility",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by ExplanationOfBenefit facility Location."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "claim",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/ExplanationOfBenefit-claim",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Claim reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "encounter",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/ExplanationOfBenefit-encounter",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Encounter associated with an ExplanationOfBenefit item."
+                                }
+                            ]
                         }
                     ]
                 }

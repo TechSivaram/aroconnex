@@ -35,6 +35,9 @@ public static class DependencyInjection
         services.AddScoped<CareTeamService>();
         services.AddScoped<DocumentReferenceService>();
         services.AddScoped<CompositionService>();
+        services.AddScoped<CoverageService>();
+        services.AddScoped<ClaimService>();
+        services.AddScoped<ExplanationOfBenefitService>();
 
         return services;
     }

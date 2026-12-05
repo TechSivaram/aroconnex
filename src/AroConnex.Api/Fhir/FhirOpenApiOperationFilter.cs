@@ -113,6 +113,18 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
         {
             SetCompositionOperation(operation, context, actionName);
         }
+        else if (controllerType == typeof(CoverageController))
+        {
+            SetCoverageOperation(operation, context, actionName);
+        }
+        else if (controllerType == typeof(ClaimController))
+        {
+            SetClaimOperation(operation, context, actionName);
+        }
+        else if (controllerType == typeof(ExplanationOfBenefitController))
+        {
+            SetExplanationOfBenefitOperation(operation, context, actionName);
+        }
         else if (controllerType == typeof(FhirMetadataController))
         {
             operation.Summary = "Get FHIR capability metadata";
@@ -1257,6 +1269,162 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
                     typeof(Composition),
                     "FHIR R4 Composition resource.",
                     CompositionExample);
+                break;
+        }
+    }
+
+    private static void SetCoverageOperation(
+        OpenApiOperation operation,
+        OperationFilterContext context,
+        string actionName)
+    {
+        switch (actionName)
+        {
+            case nameof(CoverageController.GetById):
+                operation.Summary = "Read a Coverage";
+                operation.Description = "Returns a Coverage by its FHIR logical ID.";
+                break;
+            case nameof(CoverageController.Search):
+                operation.Summary = "Search Coverages";
+                operation.Description =
+                    "Search Coverages by identifier, patient, beneficiary, subscriber, policy-holder, payor, type, " +
+                    "status, class-type, class-value and/or dependent. Filters combine with AND.";
+                SetParameterDescription(operation, "identifier", "FHIR token; supports value or system|value.");
+                SetParameterDescription(operation, "patient", "Patient reference; searches Coverage.beneficiary.");
+                SetParameterDescription(operation, "beneficiary", "Reference to a Patient beneficiary.");
+                SetParameterDescription(operation, "subscriber", "Reference to a Patient or RelatedPerson subscriber.");
+                SetParameterDescription(operation, "policy-holder", "Reference to an Organization, Patient or RelatedPerson.");
+                SetParameterDescription(operation, "payor", "Reference to an Organization, Patient or RelatedPerson.");
+                SetParameterDescription(operation, "type", "Coverage type token; supports code or system|code.");
+                SetParameterDescription(operation, "status", "Financial resource status token.");
+                SetParameterDescription(operation, "class-type", "Coverage class type token.");
+                SetParameterDescription(operation, "class-value", "Case-insensitive class value prefix.");
+                SetParameterDescription(operation, "dependent", "Case-insensitive dependent number prefix.");
+                SetSearchExample(operation, CoverageSearchExample);
+                break;
+            case nameof(CoverageController.Create):
+                operation.Summary = "Create a Coverage";
+                operation.Description = "Creates a Coverage from a FHIR R4 JSON resource.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(Coverage),
+                    "FHIR R4 Coverage resource.",
+                    CoverageExample);
+                break;
+            case nameof(CoverageController.Update):
+                operation.Summary = "Update a Coverage";
+                operation.Description = "Updates a Coverage; its ID must match the URL ID.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(Coverage),
+                    "FHIR R4 Coverage resource.",
+                    CoverageExample);
+                break;
+        }
+    }
+
+    private static void SetClaimOperation(
+        OpenApiOperation operation,
+        OperationFilterContext context,
+        string actionName)
+    {
+        switch (actionName)
+        {
+            case nameof(ClaimController.GetById):
+                operation.Summary = "Read a Claim";
+                operation.Description = "Returns a Claim by its FHIR logical ID.";
+                break;
+            case nameof(ClaimController.Search):
+                operation.Summary = "Search Claims";
+                operation.Description =
+                    "Search Claims by identifier, patient, status, use, created, insurer, provider, priority, " +
+                    "encounter, care-team, facility and/or item-udi. Filters combine with AND.";
+                SetParameterDescription(operation, "identifier", "FHIR token; supports value or system|value.");
+                SetParameterDescription(operation, "patient", "Patient reference.");
+                SetParameterDescription(operation, "status", "Financial resource status token.");
+                SetParameterDescription(operation, "use", "Claim use token.");
+                SetParameterDescription(operation, "created", "FHIR date search; supports eq, ne, gt, ge, lt, le, sa and eb; ap is rejected.");
+                SetParameterDescription(operation, "insurer", "Organization reference.");
+                SetParameterDescription(operation, "provider", "Practitioner, Organization or PractitionerRole reference.");
+                SetParameterDescription(operation, "priority", "Claim processing priority token.");
+                SetParameterDescription(operation, "encounter", "Encounter reference in a Claim item.");
+                SetParameterDescription(operation, "care-team", "Practitioner, Organization or PractitionerRole care-team provider.");
+                SetParameterDescription(operation, "facility", "Location reference.");
+                SetParameterDescription(operation, "item-udi", "Device reference in a Claim item UDI.");
+                SetSearchExample(operation, ClaimSearchExample);
+                break;
+            case nameof(ClaimController.Create):
+                operation.Summary = "Create a Claim";
+                operation.Description = "Creates a Claim from a FHIR R4 JSON resource.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(Claim),
+                    "FHIR R4 Claim resource.",
+                    ClaimExample);
+                break;
+            case nameof(ClaimController.Update):
+                operation.Summary = "Update a Claim";
+                operation.Description = "Updates a Claim; its ID must match the URL ID.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(Claim),
+                    "FHIR R4 Claim resource.",
+                    ClaimExample);
+                break;
+        }
+    }
+
+    private static void SetExplanationOfBenefitOperation(
+        OpenApiOperation operation,
+        OperationFilterContext context,
+        string actionName)
+    {
+        switch (actionName)
+        {
+            case nameof(ExplanationOfBenefitController.GetById):
+                operation.Summary = "Read an ExplanationOfBenefit";
+                operation.Description = "Returns an ExplanationOfBenefit by its FHIR logical ID.";
+                break;
+            case nameof(ExplanationOfBenefitController.Search):
+                operation.Summary = "Search ExplanationsOfBenefit";
+                operation.Description =
+                    "Search ExplanationsOfBenefit by identifier, patient, status, created, provider, disposition, " +
+                    "care-team, facility, claim and/or encounter. Filters combine with AND.";
+                SetParameterDescription(operation, "identifier", "FHIR token; supports value or system|value.");
+                SetParameterDescription(operation, "patient", "Patient reference.");
+                SetParameterDescription(operation, "status", "Financial resource status token.");
+                SetParameterDescription(operation, "created", "FHIR date search; supports eq, ne, gt, ge, lt, le, sa and eb; ap is rejected.");
+                SetParameterDescription(operation, "provider", "Practitioner, Organization or PractitionerRole reference.");
+                SetParameterDescription(operation, "disposition", "Case-insensitive disposition prefix.");
+                SetParameterDescription(operation, "care-team", "Practitioner, Organization or PractitionerRole care-team provider.");
+                SetParameterDescription(operation, "facility", "Location reference.");
+                SetParameterDescription(operation, "claim", "Claim reference.");
+                SetParameterDescription(operation, "encounter", "Encounter reference in an ExplanationOfBenefit item.");
+                SetSearchExample(operation, ExplanationOfBenefitSearchExample);
+                break;
+            case nameof(ExplanationOfBenefitController.Create):
+                operation.Summary = "Create an ExplanationOfBenefit";
+                operation.Description = "Creates an ExplanationOfBenefit from a FHIR R4 JSON resource.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(ExplanationOfBenefit),
+                    "FHIR R4 ExplanationOfBenefit resource.",
+                    ExplanationOfBenefitExample);
+                break;
+            case nameof(ExplanationOfBenefitController.Update):
+                operation.Summary = "Update an ExplanationOfBenefit";
+                operation.Description = "Updates an ExplanationOfBenefit; its ID must match the URL ID.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(ExplanationOfBenefit),
+                    "FHIR R4 ExplanationOfBenefit resource.",
+                    ExplanationOfBenefitExample);
                 break;
         }
     }
@@ -2752,6 +2920,293 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
     {
         return SearchBundleExample(CompositionExample());
     }
+
+    private static JsonNode CoverageExample()
+    {
+        return JsonNode.Parse(
+            """
+            {
+              "resourceType": "Coverage",
+              "id": "coverage-001",
+              "identifier": [
+                {
+                  "system": "https://aroconnex.tech/coverage-id",
+                  "value": "COV-001"
+                }
+              ],
+              "status": "active",
+              "type": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+                    "code": "EHCPOL",
+                    "display": "Health insurance policy"
+                  }
+                ]
+              },
+              "policyHolder": {
+                "reference": "Patient/patient-001"
+              },
+              "subscriber": {
+                "reference": "Patient/patient-001"
+              },
+              "beneficiary": {
+                "reference": "Patient/patient-001"
+              },
+              "dependent": "0",
+              "period": {
+                "start": "2025-01-01",
+                "end": "2025-12-31"
+              },
+              "payor": [
+                {
+                  "reference": "Organization/organization-001"
+                }
+              ],
+              "class": [
+                {
+                  "type": {
+                    "coding": [
+                      {
+                        "system": "http://terminology.hl7.org/CodeSystem/coverage-class",
+                        "code": "group"
+                      }
+                    ]
+                  },
+                  "value": "NORTHSTAR-GROUP",
+                  "name": "Fictional employer group"
+                }
+              ]
+            }
+            """)!;
+    }
+
+    private static JsonNode CoverageSearchExample() =>
+        SearchBundleExample(CoverageExample());
+
+    private static JsonNode ClaimExample()
+    {
+        return JsonNode.Parse(
+            """
+            {
+              "resourceType": "Claim",
+              "id": "claim-001",
+              "identifier": [
+                {
+                  "system": "https://aroconnex.tech/claim-id",
+                  "value": "CLM-001"
+                }
+              ],
+              "status": "active",
+              "type": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/claim-type",
+                    "code": "professional",
+                    "display": "Professional"
+                  }
+                ]
+              },
+              "use": "claim",
+              "patient": {
+                "reference": "Patient/patient-001"
+              },
+              "billablePeriod": {
+                "start": "2025-01-15",
+                "end": "2025-01-15"
+              },
+              "created": "2025-01-15T12:00:00Z",
+              "insurer": {
+                "reference": "Organization/organization-001"
+              },
+              "provider": {
+                "reference": "Practitioner/practitioner-001"
+              },
+              "priority": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/processpriority",
+                    "code": "normal",
+                    "display": "Normal"
+                  }
+                ]
+              },
+              "facility": {
+                "reference": "Location/location-001"
+              },
+              "careTeam": [
+                {
+                  "sequence": 1,
+                  "provider": {
+                    "reference": "Practitioner/practitioner-001"
+                  }
+                }
+              ],
+              "insurance": [
+                {
+                  "sequence": 1,
+                  "focal": true,
+                  "coverage": {
+                    "reference": "Coverage/coverage-001"
+                  }
+                }
+              ],
+              "item": [
+                {
+                  "sequence": 1,
+                  "productOrService": {
+                    "coding": [
+                      {
+                        "system": "http://www.ama-assn.org/go/cpt",
+                        "code": "99213",
+                        "display": "Office or other outpatient visit"
+                      }
+                    ]
+                  },
+                  "servicedDate": "2025-01-15",
+                  "unitPrice": {
+                    "value": 125,
+                    "currency": "USD"
+                  },
+                  "net": {
+                    "value": 125,
+                    "currency": "USD"
+                  },
+                  "encounter": [
+                    {
+                      "reference": "Encounter/encounter-001"
+                    }
+                  ],
+                  "udi": [
+                    {
+                      "reference": "Device/device-001"
+                    }
+                  ]
+                }
+              ],
+              "total": {
+                "value": 125,
+                "currency": "USD"
+              }
+            }
+            """)!;
+    }
+
+    private static JsonNode ClaimSearchExample() =>
+        SearchBundleExample(ClaimExample());
+
+    private static JsonNode ExplanationOfBenefitExample()
+    {
+        return JsonNode.Parse(
+            """
+            {
+              "resourceType": "ExplanationOfBenefit",
+              "id": "explanationofbenefit-001",
+              "identifier": [
+                {
+                  "system": "https://aroconnex.tech/eob-id",
+                  "value": "EOB-001"
+                }
+              ],
+              "status": "active",
+              "type": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/claim-type",
+                    "code": "professional",
+                    "display": "Professional"
+                  }
+                ]
+              },
+              "use": "claim",
+              "patient": {
+                "reference": "Patient/patient-001"
+              },
+              "created": "2025-01-20T10:00:00Z",
+              "insurer": {
+                "reference": "Organization/organization-001"
+              },
+              "provider": {
+                "reference": "Practitioner/practitioner-001"
+              },
+              "facility": {
+                "reference": "Location/location-001"
+              },
+              "claim": {
+                "reference": "Claim/claim-001"
+              },
+              "outcome": "complete",
+              "disposition": "Processed and paid in full",
+              "careTeam": [
+                {
+                  "sequence": 1,
+                  "provider": {
+                    "reference": "Practitioner/practitioner-001"
+                  }
+                }
+              ],
+              "insurance": [
+                {
+                  "focal": true,
+                  "coverage": {
+                    "reference": "Coverage/coverage-001"
+                  }
+                }
+              ],
+              "item": [
+                {
+                  "sequence": 1,
+                  "productOrService": {
+                    "coding": [
+                      {
+                        "system": "http://www.ama-assn.org/go/cpt",
+                        "code": "99213",
+                        "display": "Office or other outpatient visit"
+                      }
+                    ]
+                  },
+                  "servicedDate": "2025-01-15",
+                  "net": {
+                    "value": 125,
+                    "currency": "USD"
+                  },
+                  "encounter": [
+                    {
+                      "reference": "Encounter/encounter-001"
+                    }
+                  ],
+                  "adjudication": [
+                    {
+                      "category": {
+                        "coding": [
+                          {
+                            "system": "http://terminology.hl7.org/CodeSystem/adjudication",
+                            "code": "benefit",
+                            "display": "Benefit amount"
+                          }
+                        ]
+                      },
+                      "amount": {
+                        "value": 125,
+                        "currency": "USD"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "payment": {
+                "date": "2025-01-20",
+                "amount": {
+                  "value": 125,
+                  "currency": "USD"
+                }
+              }
+            }
+            """)!;
+    }
+
+    private static JsonNode ExplanationOfBenefitSearchExample() =>
+        SearchBundleExample(ExplanationOfBenefitExample());
 
     private static JsonNode SearchBundleExample(JsonNode resource)
     {
