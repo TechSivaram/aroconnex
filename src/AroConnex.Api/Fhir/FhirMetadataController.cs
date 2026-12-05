@@ -1006,6 +1006,362 @@ public class FhirMetadataController : ControllerBase
                                     Documentation = "Search by coded medication concept."
                                 }
                             ]
+                        },
+                        new CapabilityStatement.ResourceComponent
+                        {
+                            Type = ResourceType.Procedure.ToString(),
+                            Interaction =
+                            [
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Read
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.SearchType
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Create
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Update
+                                }
+                            ],
+                            SearchParam =
+                            [
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "patient",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-patient",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Patient subject reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "encounter",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-encounter",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Encounter or EpisodeOfCare reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "date",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-date",
+                                    Type = SearchParamType.Date,
+                                    Documentation = "Search by the date or period the procedure was performed."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "status",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Procedure-status",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Procedure status."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "code",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-code",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Procedure code."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "category",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Procedure-category",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Procedure category."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "performer",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Procedure-performer",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by performer actor reference."
+                                }
+                            ]
+                        },
+                        new CapabilityStatement.ResourceComponent
+                        {
+                            Type = ResourceType.DiagnosticReport.ToString(),
+                            Interaction =
+                            [
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Read
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.SearchType
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Create
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Update
+                                }
+                            ],
+                            SearchParam =
+                            [
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "patient",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-patient",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Patient subject reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "encounter",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-encounter",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Encounter or EpisodeOfCare reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "category",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/DiagnosticReport-category",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by DiagnosticReport category."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "code",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-code",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by DiagnosticReport code."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "date",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-date",
+                                    Type = SearchParamType.Date,
+                                    Documentation = "Search by clinically relevant report time."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "issued",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/DiagnosticReport-issued",
+                                    Type = SearchParamType.Date,
+                                    Documentation = "Search by the time the report version was issued."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "status",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/DiagnosticReport-status",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by DiagnosticReport status."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "performer",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/DiagnosticReport-performer",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by diagnostic service performer."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "result",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/DiagnosticReport-result",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Observation result reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "specimen",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/DiagnosticReport-specimen",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Specimen reference."
+                                }
+                            ]
+                        },
+                        new CapabilityStatement.ResourceComponent
+                        {
+                            Type = ResourceType.ServiceRequest.ToString(),
+                            Interaction =
+                            [
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Read
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.SearchType
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Create
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Update
+                                }
+                            ],
+                            SearchParam =
+                            [
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "patient",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-patient",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Patient subject reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "encounter",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-encounter",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Encounter or EpisodeOfCare reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "authored",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/ServiceRequest-authored",
+                                    Type = SearchParamType.Date,
+                                    Documentation = "Search by the date the request was authored."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "status",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/ServiceRequest-status",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by ServiceRequest status."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "intent",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/ServiceRequest-intent",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by ServiceRequest intent."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "category",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/ServiceRequest-category",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by ServiceRequest category."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "code",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-code",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by ServiceRequest code."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "requester",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/ServiceRequest-requester",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by requester reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "performer",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/ServiceRequest-performer",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by requested performer reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "specimen",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/ServiceRequest-specimen",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Specimen reference."
+                                }
+                            ]
+                        },
+                        new CapabilityStatement.ResourceComponent
+                        {
+                            Type = ResourceType.Specimen.ToString(),
+                            Interaction =
+                            [
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Read
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.SearchType
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Create
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Update
+                                }
+                            ],
+                            SearchParam =
+                            [
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "patient",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Specimen-patient",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Patient subject reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "subject",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Specimen-subject",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by specimen subject reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "type",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Specimen-type",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by specimen type."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "status",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Specimen-status",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Specimen status."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "collected",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Specimen-collected",
+                                    Type = SearchParamType.Date,
+                                    Documentation = "Search by specimen collection time."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "collector",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Specimen-collector",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by specimen collector."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "parent",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Specimen-parent",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by parent Specimen reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "identifier",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Specimen-identifier",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by external specimen identifier."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "accession",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Specimen-accession",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by laboratory accession identifier."
+                                }
+                            ]
                         }
                     ]
                 }

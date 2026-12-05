@@ -77,6 +77,22 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
         {
             SetMedicationAdministrationOperation(operation, context, actionName);
         }
+        else if (controllerType == typeof(ProcedureController))
+        {
+            SetProcedureOperation(operation, context, actionName);
+        }
+        else if (controllerType == typeof(DiagnosticReportController))
+        {
+            SetDiagnosticReportOperation(operation, context, actionName);
+        }
+        else if (controllerType == typeof(ServiceRequestController))
+        {
+            SetServiceRequestOperation(operation, context, actionName);
+        }
+        else if (controllerType == typeof(SpecimenController))
+        {
+            SetSpecimenOperation(operation, context, actionName);
+        }
         else if (controllerType == typeof(FhirMetadataController))
         {
             operation.Summary = "Get FHIR capability metadata";
@@ -758,6 +774,206 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
                     typeof(MedicationAdministration),
                     "FHIR R4 MedicationAdministration resource.",
                     MedicationAdministrationExample);
+                break;
+        }
+    }
+
+    private static void SetProcedureOperation(
+        OpenApiOperation operation,
+        OperationFilterContext context,
+        string actionName)
+    {
+        switch (actionName)
+        {
+            case nameof(ProcedureController.GetById):
+                operation.Summary = "Read a Procedure";
+                operation.Description = "Returns a Procedure by its FHIR logical ID.";
+                break;
+            case nameof(ProcedureController.Search):
+                operation.Summary = "Search Procedures";
+                operation.Description =
+                    "Search Procedures by patient, encounter, date, status, code, category and/or performer. " +
+                    "Filters combine with AND.";
+                SetParameterDescription(operation, "patient", "Patient reference, for example Patient/patient-001.");
+                SetParameterDescription(operation, "encounter", "Encounter or EpisodeOfCare reference.");
+                SetParameterDescription(operation, "date", "FHIR date search; supports eq, ne, gt, ge, lt, le, sa and eb.");
+                SetParameterDescription(operation, "status", "Procedure event-status token.");
+                SetParameterDescription(operation, "code", "Procedure code token; supports code or system|code.");
+                SetParameterDescription(operation, "category", "Procedure category token; supports code or system|code.");
+                SetParameterDescription(operation, "performer", "Procedure performer actor reference.");
+                SetSearchExample(operation, ProcedureSearchExample);
+                break;
+            case nameof(ProcedureController.Create):
+                operation.Summary = "Create a Procedure";
+                operation.Description = "Creates a Procedure from a FHIR R4 JSON resource.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(Procedure),
+                    "FHIR R4 Procedure resource.",
+                    ProcedureExample);
+                break;
+            case nameof(ProcedureController.Update):
+                operation.Summary = "Update a Procedure";
+                operation.Description = "Updates a Procedure; its ID must match the URL ID.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(Procedure),
+                    "FHIR R4 Procedure resource.",
+                    ProcedureExample);
+                break;
+        }
+    }
+
+    private static void SetDiagnosticReportOperation(
+        OpenApiOperation operation,
+        OperationFilterContext context,
+        string actionName)
+    {
+        switch (actionName)
+        {
+            case nameof(DiagnosticReportController.GetById):
+                operation.Summary = "Read a DiagnosticReport";
+                operation.Description = "Returns a DiagnosticReport by its FHIR logical ID.";
+                break;
+            case nameof(DiagnosticReportController.Search):
+                operation.Summary = "Search DiagnosticReports";
+                operation.Description =
+                    "Search DiagnosticReports by patient, encounter, category, code, effective date, issued date, " +
+                    "status, performer, result and/or specimen. Filters combine with AND.";
+                SetParameterDescription(operation, "patient", "Patient reference, for example Patient/patient-001.");
+                SetParameterDescription(operation, "encounter", "Encounter or EpisodeOfCare reference.");
+                SetParameterDescription(operation, "category", "DiagnosticReport category token.");
+                SetParameterDescription(operation, "code", "DiagnosticReport code token.");
+                SetParameterDescription(operation, "date", "FHIR date search on effective time; supports eq, ne, gt, ge, lt, le, sa and eb.");
+                SetParameterDescription(operation, "issued", "FHIR date search on report issue time; supports eq, ne, gt, ge, lt, le, sa and eb.");
+                SetParameterDescription(operation, "status", "DiagnosticReport status token.");
+                SetParameterDescription(operation, "performer", "Diagnostic service Organization, Practitioner, CareTeam or PractitionerRole reference.");
+                SetParameterDescription(operation, "result", "Observation result reference.");
+                SetParameterDescription(operation, "specimen", "Specimen reference.");
+                SetSearchExample(operation, DiagnosticReportSearchExample);
+                break;
+            case nameof(DiagnosticReportController.Create):
+                operation.Summary = "Create a DiagnosticReport";
+                operation.Description = "Creates a DiagnosticReport from a FHIR R4 JSON resource.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(DiagnosticReport),
+                    "FHIR R4 DiagnosticReport resource.",
+                    DiagnosticReportExample);
+                break;
+            case nameof(DiagnosticReportController.Update):
+                operation.Summary = "Update a DiagnosticReport";
+                operation.Description = "Updates a DiagnosticReport; its ID must match the URL ID.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(DiagnosticReport),
+                    "FHIR R4 DiagnosticReport resource.",
+                    DiagnosticReportExample);
+                break;
+        }
+    }
+
+    private static void SetServiceRequestOperation(
+        OpenApiOperation operation,
+        OperationFilterContext context,
+        string actionName)
+    {
+        switch (actionName)
+        {
+            case nameof(ServiceRequestController.GetById):
+                operation.Summary = "Read a ServiceRequest";
+                operation.Description = "Returns a ServiceRequest by its FHIR logical ID.";
+                break;
+            case nameof(ServiceRequestController.Search):
+                operation.Summary = "Search ServiceRequests";
+                operation.Description =
+                    "Search ServiceRequests by patient, encounter, authored date, status, intent, category, code, " +
+                    "requester, performer and/or specimen. Filters combine with AND.";
+                SetParameterDescription(operation, "patient", "Patient reference, for example Patient/patient-001.");
+                SetParameterDescription(operation, "encounter", "Encounter or EpisodeOfCare reference.");
+                SetParameterDescription(operation, "authored", "FHIR date search; supports eq, ne, gt, ge, lt, le, sa and eb.");
+                SetParameterDescription(operation, "status", "ServiceRequest request-status token.");
+                SetParameterDescription(operation, "intent", "ServiceRequest request-intent token.");
+                SetParameterDescription(operation, "category", "ServiceRequest category token.");
+                SetParameterDescription(operation, "code", "ServiceRequest code token.");
+                SetParameterDescription(operation, "requester", "Reference to a permitted ServiceRequest requester.");
+                SetParameterDescription(operation, "performer", "Reference to a requested performer.");
+                SetParameterDescription(operation, "specimen", "Specimen reference.");
+                SetSearchExample(operation, ServiceRequestSearchExample);
+                break;
+            case nameof(ServiceRequestController.Create):
+                operation.Summary = "Create a ServiceRequest";
+                operation.Description = "Creates a ServiceRequest from a FHIR R4 JSON resource.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(ServiceRequest),
+                    "FHIR R4 ServiceRequest resource.",
+                    ServiceRequestExample);
+                break;
+            case nameof(ServiceRequestController.Update):
+                operation.Summary = "Update a ServiceRequest";
+                operation.Description = "Updates a ServiceRequest; its ID must match the URL ID.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(ServiceRequest),
+                    "FHIR R4 ServiceRequest resource.",
+                    ServiceRequestExample);
+                break;
+        }
+    }
+
+    private static void SetSpecimenOperation(
+        OpenApiOperation operation,
+        OperationFilterContext context,
+        string actionName)
+    {
+        switch (actionName)
+        {
+            case nameof(SpecimenController.GetById):
+                operation.Summary = "Read a Specimen";
+                operation.Description = "Returns a Specimen by its FHIR logical ID.";
+                break;
+            case nameof(SpecimenController.Search):
+                operation.Summary = "Search Specimens";
+                operation.Description =
+                    "Search Specimens by patient, subject, type, status, collection date, collector, parent, " +
+                    "identifier and/or accession. Filters combine with AND.";
+                SetParameterDescription(operation, "patient", "Patient reference, for example Patient/patient-001.");
+                SetParameterDescription(operation, "subject", "Specimen subject reference.");
+                SetParameterDescription(operation, "type", "Specimen type token.");
+                SetParameterDescription(operation, "status", "Specimen status token.");
+                SetParameterDescription(operation, "collected", "FHIR date search; supports eq, ne, gt, ge, lt, le, sa and eb.");
+                SetParameterDescription(operation, "collector", "Practitioner or PractitionerRole reference.");
+                SetParameterDescription(operation, "parent", "Parent Specimen reference.");
+                SetParameterDescription(operation, "identifier", "External identifier token; supports value or system|value.");
+                SetParameterDescription(operation, "accession", "Laboratory accession token; supports value or system|value.");
+                SetSearchExample(operation, SpecimenSearchExample);
+                break;
+            case nameof(SpecimenController.Create):
+                operation.Summary = "Create a Specimen";
+                operation.Description = "Creates a Specimen from a FHIR R4 JSON resource.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(Specimen),
+                    "FHIR R4 Specimen resource.",
+                    SpecimenExample);
+                break;
+            case nameof(SpecimenController.Update):
+                operation.Summary = "Update a Specimen";
+                operation.Description = "Updates a Specimen; its ID must match the URL ID.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(Specimen),
+                    "FHIR R4 Specimen resource.",
+                    SpecimenExample);
                 break;
         }
     }
@@ -1650,6 +1866,219 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
     private static JsonNode MedicationAdministrationSearchExample()
     {
         return SearchBundleExample(MedicationAdministrationExample());
+    }
+
+    private static JsonNode ProcedureExample()
+    {
+        return JsonNode.Parse(
+            """
+            {
+              "resourceType": "Procedure",
+              "id": "procedure-001",
+              "status": "completed",
+              "category": {
+                "coding": [
+                  {
+                    "system": "http://snomed.info/sct",
+                    "code": "387713003",
+                    "display": "Surgical procedure"
+                  }
+                ]
+              },
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://snomed.info/sct",
+                    "code": "80146002",
+                    "display": "Appendectomy"
+                  }
+                ]
+              },
+              "subject": {
+                "reference": "Patient/patient-001"
+              },
+              "encounter": {
+                "reference": "Encounter/encounter-001"
+              },
+              "performedDateTime": "2025-02-01T10:20:00Z",
+              "performer": [
+                {
+                  "actor": {
+                    "reference": "Practitioner/practitioner-001"
+                  }
+                }
+              ]
+            }
+            """)!;
+    }
+
+    private static JsonNode ProcedureSearchExample()
+    {
+        return SearchBundleExample(ProcedureExample());
+    }
+
+    private static JsonNode DiagnosticReportExample()
+    {
+        return JsonNode.Parse(
+            """
+            {
+              "resourceType": "DiagnosticReport",
+              "id": "diagnosticreport-001",
+              "status": "final",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                      "code": "LAB",
+                      "display": "Laboratory"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "24323-8",
+                    "display": "Comprehensive metabolic panel"
+                  }
+                ]
+              },
+              "subject": {
+                "reference": "Patient/patient-001"
+              },
+              "encounter": {
+                "reference": "Encounter/encounter-001"
+              },
+              "effectiveDateTime": "2025-02-01T10:15:00Z",
+              "issued": "2025-02-01T10:30:00Z",
+              "performer": [
+                {
+                  "reference": "Organization/organization-001"
+                }
+              ],
+              "specimen": [
+                {
+                  "reference": "Specimen/specimen-001"
+                }
+              ],
+              "result": [
+                {
+                  "reference": "Observation/observation-001"
+                }
+              ],
+              "conclusion": "Fictional diagnostic report for demonstration."
+            }
+            """)!;
+    }
+
+    private static JsonNode DiagnosticReportSearchExample()
+    {
+        return SearchBundleExample(DiagnosticReportExample());
+    }
+
+    private static JsonNode ServiceRequestExample()
+    {
+        return JsonNode.Parse(
+            """
+            {
+              "resourceType": "ServiceRequest",
+              "id": "servicerequest-001",
+              "status": "active",
+              "intent": "order",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://snomed.info/sct",
+                      "code": "108252007",
+                      "display": "Laboratory procedure"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "24323-8",
+                    "display": "Comprehensive metabolic panel"
+                  }
+                ]
+              },
+              "subject": {
+                "reference": "Patient/patient-001"
+              },
+              "encounter": {
+                "reference": "Encounter/encounter-001"
+              },
+              "authoredOn": "2025-02-01T10:00:00Z",
+              "requester": {
+                "reference": "Practitioner/practitioner-001"
+              },
+              "performer": [
+                {
+                  "reference": "Organization/organization-001"
+                }
+              ],
+              "specimen": [
+                {
+                  "reference": "Specimen/specimen-001"
+                }
+              ]
+            }
+            """)!;
+    }
+
+    private static JsonNode ServiceRequestSearchExample()
+    {
+        return SearchBundleExample(ServiceRequestExample());
+    }
+
+    private static JsonNode SpecimenExample()
+    {
+        return JsonNode.Parse(
+            """
+            {
+              "resourceType": "Specimen",
+              "id": "specimen-001",
+              "identifier": [
+                {
+                  "system": "https://aroconnex.tech/specimen-id",
+                  "value": "SP-1001"
+                }
+              ],
+              "accessionIdentifier": {
+                "system": "https://aroconnex.tech/specimen-accession",
+                "value": "SP-ACC-1001"
+              },
+              "status": "available",
+              "type": {
+                "coding": [
+                  {
+                    "system": "http://snomed.info/sct",
+                    "code": "119297000",
+                    "display": "Blood specimen"
+                  }
+                ]
+              },
+              "subject": {
+                "reference": "Patient/patient-001"
+              },
+              "collection": {
+                "collector": {
+                  "reference": "Practitioner/practitioner-001"
+                },
+                "collectedDateTime": "2025-02-01T09:45:00Z"
+              }
+            }
+            """)!;
+    }
+
+    private static JsonNode SpecimenSearchExample()
+    {
+        return SearchBundleExample(SpecimenExample());
     }
 
     private static JsonNode SearchBundleExample(JsonNode resource)

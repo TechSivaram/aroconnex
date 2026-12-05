@@ -23,6 +23,14 @@ parameters. CRUD support does not imply complete FHIR R4 conformance.
 | MedicationRequest | Yes | Yes | Yes | Yes | `patient` (reference), `encounter` (reference), `authoredon` (date), `status` (token), `intent` (token), `category` (token), `code` (token), `requester` (reference), `medication` (reference), `subject` (reference) | Mock | Yes | Yes | No automated test project; runtime smoke-tested for this batch | `code` searches inline medication CodeableConcepts; `medication` searches Medication references. Date prefix `ap` is unsupported. |
 | MedicationStatement | Yes | Yes | Yes | Yes | `patient` (reference), `status` (token), `medication` (reference), `effective` (date), `source` (reference), `subject` (reference), `category` (token), `code` (token) | Mock | Yes | Yes | No automated test project; runtime smoke-tested for this batch | `effective` is the R4 date parameter (`date` is not defined); code searches inline medication CodeableConcepts. Date prefix `ap` is unsupported. |
 | MedicationAdministration | Yes | Yes | Yes | Yes | `patient` (reference), `context` (reference), `effective-time` (date), `medication` (reference), `status` (token), `subject` (reference), `request` (reference), `performer` (reference), `code` (token) | Mock | Yes | Yes | No automated test project; runtime smoke-tested for this batch | `code` searches inline medication CodeableConcepts; `medication` searches Medication references. Date prefix `ap` is unsupported. |
+| Procedure | Yes | Yes | Yes | Yes | `patient` (reference), `encounter` (reference), `date` (date), `status` (token), `code` (token), `category` (token), `performer` (reference) | Mock | Yes | Yes | No automated test project; runtime smoke-tested for this batch | Date search matches performed dateTime/Period only; date prefix `ap` and other unsupported search features are rejected. |
+| DiagnosticReport | Yes | Yes | Yes | Yes | `patient` (reference), `encounter` (reference), `category` (token), `code` (token), `date` (date), `issued` (date), `status` (token), `performer` (reference), `result` (reference), `specimen` (reference) | Mock | Yes | Yes | No automated test project; runtime smoke-tested for this batch | `date` supports effective dateTime/Period and `issued` supports instant; date prefix `ap` and other unsupported search features are rejected. |
+| ServiceRequest | Yes | Yes | Yes | Yes | `patient` (reference), `encounter` (reference), `authored` (date), `status` (token), `intent` (token), `category` (token), `code` (token), `requester` (reference), `performer` (reference), `specimen` (reference) | Mock | Yes | Yes | No automated test project; runtime smoke-tested for this batch | `authored` supports the authoredOn dateTime; date prefix `ap` and other unsupported search features are rejected. |
+| Specimen | Yes | Yes | Yes | Yes | `patient` (reference), `subject` (reference), `type` (token), `status` (token), `collected` (date), `collector` (reference), `parent` (reference), `identifier` (token), `accession` (token) | Mock | Yes | Yes | No automated test project; runtime smoke-tested for this batch | `collected` matches collection dateTime/Period; date prefix `ap` and other unsupported search features are rejected. |
+
+## Batch status
+
+- Batch 4 — Procedures and diagnostics: Complete. Batch 5 remains pending.
 
 ## Planned resources
 
@@ -32,10 +40,6 @@ remain pending.
 
 | Batch | Resource | Read | Search | Create | Update | Supported search parameters | Adapter | CapabilityStatement | Swagger | Automated test coverage | Known limitations |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 4 - Procedures and diagnostics | Procedure | No | No | No | No | Not scoped | No | No | No | None | Not started. |
-| 4 - Procedures and diagnostics | DiagnosticReport | No | No | No | No | Not scoped | No | No | No | None | Not started. |
-| 4 - Procedures and diagnostics | ServiceRequest | No | No | No | No | Not scoped | No | No | No | None | Not started. |
-| 4 - Procedures and diagnostics | Specimen | No | No | No | No | Not scoped | No | No | No | None | Not started. |
 | 5 - Care management | CarePlan | No | No | No | No | Not scoped | No | No | No | None | Not started. |
 | 5 - Care management | Goal | No | No | No | No | Not scoped | No | No | No | None | Not started. |
 | 5 - Care management | CareTeam | No | No | No | No | Not scoped | No | No | No | None | Not started. |
@@ -51,9 +55,9 @@ remain pending.
   stops.
 - The REST adapter currently contains no concrete resource adapters. Resource
   operations are available through the Mock provider only.
-- Batch 1, Batch 2 and Batch 3 search accept one value per parameter. Comma-separated OR lists,
+- Batch 1, Batch 2, Batch 3 and Batch 4 search accept one value per parameter. Comma-separated OR lists,
   search modifiers, chained searches, `_include`, `_revinclude`, sorting, and
-  paging are not implemented. Batch 1, Batch 2 and Batch 3 controllers return an
+  paging are not implemented. Batch 1, Batch 2, Batch 3 and Batch 4 controllers return an
   OperationOutcome for unknown query parameters and unsupported comma-separated values.
 - Batch 2 date searches support `eq`, `ne`, `gt`, `ge`, `lt`, `le`, `sa`, and
   `eb`; approximate (`ap`) searches are rejected. Observation date matching
@@ -65,6 +69,12 @@ remain pending.
 - Batch 3 date searches support `eq`, `ne`, `gt`, `ge`, `lt`, `le`, `sa`, and
   `eb`; approximate (`ap`) searches are rejected. MedicationStatement uses the
   R4 `effective` parameter; there is no MedicationStatement `date` parameter.
+- Batch 4 date searches support `eq`, `ne`, `gt`, `ge`, `lt`, `le`, `sa`, and
+  `eb`; approximate (`ap`) searches are rejected. Procedure `date` matches
+  performed dateTime/Period values; DiagnosticReport `date` matches effective
+  dateTime/Period and `issued` matches the issued instant; ServiceRequest
+  `authored` matches authoredOn; Specimen `collected` matches collection
+  dateTime/Period. Other date choices and structures are not searched.
 - Batch 3 code and reference searches distinguish inline medication CodeableConcepts
   from Medication references: the R4 `code` parameter searches CodeableConcepts,
   while `medication` searches Medication references. Medication ingredient

@@ -26,6 +26,10 @@ public static class DependencyInjection
         services.AddScoped<MedicationRequestService>();
         services.AddScoped<MedicationStatementService>();
         services.AddScoped<MedicationAdministrationService>();
+        services.AddScoped<ProcedureService>();
+        services.AddScoped<DiagnosticReportService>();
+        services.AddScoped<ServiceRequestService>();
+        services.AddScoped<SpecimenService>();
 
         return services;
     }
