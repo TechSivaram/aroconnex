@@ -94,7 +94,7 @@ public class MockCoverageAdapter : ICoverageAdapter
                      criteria.TypeSystem,
                      criteria.TypeCode) &&
                  MedicationSearchMatcher.MatchesStatus(
-                     coverage.Status?.ToString(),
+                     coverage.Status,
                      StatusSystem,
                      criteria.StatusSystem,
                      criteria.StatusCode) &&
@@ -150,7 +150,7 @@ public class MockCoverageAdapter : ICoverageAdapter
     }
 
     private static bool MatchesString(string? value, string? search) =>
-        search is null || value?.StartsWith(search, StringComparison.OrdinalIgnoreCase) == true;
+        MedicationSearchMatcher.MatchesString(value, search);
 
     private void AddSample(
         string id,

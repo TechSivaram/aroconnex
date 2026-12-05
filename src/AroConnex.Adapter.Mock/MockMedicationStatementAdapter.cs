@@ -67,7 +67,7 @@ public class MockMedicationStatementAdapter : IMedicationStatementAdapter
                      statement.Subject?.Reference,
                      criteria.PatientReference) &&
                  MedicationSearchMatcher.MatchesStatus(
-                     statement.Status?.ToString(),
+                     statement.Status,
                      StatusSystem,
                      criteria.StatusSystem,
                      criteria.StatusCode) &&

@@ -77,7 +77,7 @@ public class DiagnosticReportController(DiagnosticReportService service) : Contr
             !HasValidQueryValue("specimen", specimen))
         {
             return InvalidSearch(
-                "Each DiagnosticReport search parameter must be provided once, must not be empty, and must not contain a comma-separated OR list.");
+                "Each DiagnosticReport search parameter must be provided once and must not contain a comma-separated OR list.");
         }
 
         if (!FhirSearchParameterParsing.TryParseReference(patient, "Patient", out var patientReference))
@@ -228,8 +228,7 @@ public class DiagnosticReportController(DiagnosticReportService service) : Contr
         Request.Query.Keys.All(SupportedSearchParameters.Contains);
 
     private bool HasValidQueryValue(string name, string? value) =>
-        !Request.Query.ContainsKey(name) ||
-        Request.Query[name].Count == 1 && !string.IsNullOrWhiteSpace(value) && !value.Contains(',');
+        FhirSearchParameterParsing.HasValidQueryValue(Request.Query, name, value);
 
     private ContentResult NotAcceptable() =>
         FhirHttpResponses.Outcome(

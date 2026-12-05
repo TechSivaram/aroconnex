@@ -85,7 +85,7 @@ public class ConditionController : ControllerBase
             !HasValidQueryValue("recorded-date", recordedDate))
         {
             return InvalidSearch(
-                "Each Condition search parameter must be provided once, must not be empty, and must not contain a comma-separated OR list.");
+                "Each Condition search parameter must be provided once and must not contain a comma-separated OR list.");
         }
 
         if (!FhirSearchParameterParsing.TryParseReference(patient, "Patient", out var patientReference))
@@ -219,12 +219,7 @@ public class ConditionController : ControllerBase
 
     private bool HasValidQueryValue(string name, string? value)
     {
-        if (!Request.Query.ContainsKey(name))
-            return true;
-
-        return Request.Query[name].Count == 1 &&
-               !string.IsNullOrWhiteSpace(value) &&
-               !value.Contains(',');
+        return FhirSearchParameterParsing.HasValidQueryValue(Request.Query, name, value);
     }
 
     private static bool TryParseToken(

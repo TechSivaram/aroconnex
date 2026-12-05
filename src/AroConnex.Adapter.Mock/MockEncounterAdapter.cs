@@ -109,7 +109,10 @@ public class MockEncounterAdapter : IEncounterAdapter
                 criteria is null ||
                 (MatchesIdentifier(encounter, criteria) &&
                  MatchesPatient(encounter, criteria.PatientReference) &&
-                 MatchesStatus(encounter, criteria.Status)))
+                 MatchesStatus(encounter, criteria.StatusSystem, criteria.StatusCode) &&
+                 DateSearchMatcher.Matches(
+                     criteria.Date,
+                     DateSearchMatcher.ParsePeriod(encounter.Period))))
             .ToList();
 
         return Task.FromResult<IReadOnlyCollection<Encounter>>(results);
@@ -166,17 +169,16 @@ public class MockEncounterAdapter : IEncounterAdapter
                string.Equals(encounterReference, searchReference, StringComparison.Ordinal);
     }
 
-    private static bool MatchesStatus(Encounter encounter, string? status)
+    private static bool MatchesStatus(
+        Encounter encounter,
+        string? searchSystem,
+        string? searchCode)
     {
-        if (status is null)
-            return true;
-
-        var encounterStatus = encounter.Status?.ToString();
-        return encounterStatus is not null &&
-               string.Equals(
-                   NormalizeStatus(encounterStatus),
-                   NormalizeStatus(status),
-                   StringComparison.OrdinalIgnoreCase);
+        return MedicationSearchMatcher.MatchesStatus(
+            encounter.Status,
+            "http://hl7.org/fhir/encounter-status",
+            searchSystem,
+            searchCode);
     }
 
     private static string? NormalizePatientReference(string? reference)
@@ -198,8 +200,4 @@ public class MockEncounterAdapter : IEncounterAdapter
         return value.Contains('/') ? value : "Patient/" + value;
     }
 
-    private static string NormalizeStatus(string status)
-    {
-        return status.Replace("-", string.Empty, StringComparison.Ordinal);
-    }
 }

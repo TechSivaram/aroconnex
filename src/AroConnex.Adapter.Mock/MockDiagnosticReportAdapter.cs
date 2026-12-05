@@ -85,7 +85,7 @@ public class MockDiagnosticReportAdapter : IDiagnosticReportAdapter
                      report.Issued?.ToString("O", System.Globalization.CultureInfo.InvariantCulture),
                      criteria.Issued) &&
                  MedicationSearchMatcher.MatchesStatus(
-                     report.Status?.ToString(),
+                     report.Status,
                      StatusSystem,
                      criteria.StatusSystem,
                      criteria.StatusCode) &&

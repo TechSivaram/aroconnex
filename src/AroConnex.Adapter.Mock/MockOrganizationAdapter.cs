@@ -207,8 +207,7 @@ public class MockOrganizationAdapter : IOrganizationAdapter
 
     private static bool MatchesName(Organization organization, string? search)
     {
-        return search is null ||
-               organization.Name?.Contains(search, StringComparison.OrdinalIgnoreCase) == true;
+        return MedicationSearchMatcher.MatchesString(organization.Name, search);
     }
 
     private static bool MatchesType(

@@ -82,7 +82,9 @@ public class PatientController : ControllerBase
                     StatusCodes.Status400BadRequest);
             }
 
-            if (!TryParseIdentifierSearch(identifier, out identifierSearch, out var error))
+            var rawIdentifier = Request.Query["identifier"][0] ?? string.Empty;
+            if (rawIdentifier.Length > 0 &&
+                !TryParseIdentifierSearch(identifier ?? rawIdentifier, out identifierSearch, out var error))
                 return FhirHttpResponses.Outcome(
                     OperationOutcome.IssueType.Invalid,
                     error,
@@ -122,7 +124,13 @@ public class PatientController : ControllerBase
 
         if (string.IsNullOrEmpty(identifier))
         {
-            error = "The identifier search parameter must not be empty.";
+            error = string.Empty;
+            return true;
+        }
+
+        if (string.IsNullOrWhiteSpace(identifier))
+        {
+            error = "The identifier search parameter must contain a value.";
             return false;
         }
 

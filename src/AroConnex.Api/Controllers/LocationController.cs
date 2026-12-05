@@ -13,6 +13,8 @@ namespace AroConnex.Api.Controllers;
 [Route("Location")]
 public class LocationController : ControllerBase
 {
+    private const string StatusSystem = "http://hl7.org/fhir/location-status";
+
     private static readonly HashSet<string> SupportedSearchParameters =
     [
         "identifier",
@@ -21,9 +23,6 @@ public class LocationController : ControllerBase
         "organization",
         "partof"
     ];
-
-    private static readonly HashSet<string> LocationStatuses =
-        ["active", "suspended", "inactive"];
 
     private readonly LocationService _locationService;
 
@@ -90,14 +89,20 @@ public class LocationController : ControllerBase
             !HasValidQueryValue("partof", partof))
         {
             return InvalidSearch(
-                "Each Location search parameter must be provided once and must not be empty.");
+                "Each Location search parameter must be provided once.");
         }
 
         if (!TryParseIdentifier(identifier, out var identifierSystem, out var identifierValue))
             return InvalidSearch("The identifier search parameter is invalid.");
 
-        if (status is not null && !LocationStatuses.Contains(status))
-            return InvalidSearch("The status search parameter must be active, suspended, or inactive.");
+        if (!FhirSearchParameterParsing.TryParseToken(
+                status,
+                StatusSystem,
+                out var statusSystem,
+                out var statusCode))
+        {
+            return InvalidSearch("The status token has an invalid format.");
+        }
 
         if (!TryParseReference(organization, "Organization", out var organizationReference))
             return InvalidSearch("The organization parameter must identify an Organization.");
@@ -108,7 +113,8 @@ public class LocationController : ControllerBase
         var normalizedName = name?.Trim();
         var criteria = identifier is null &&
                        normalizedName is null &&
-                       status is null &&
+                       statusSystem is null &&
+                       statusCode is null &&
                        organizationReference is null &&
                        partOfReference is null
             ? null
@@ -116,7 +122,8 @@ public class LocationController : ControllerBase
                 identifierSystem,
                 identifierValue,
                 normalizedName,
-                status,
+                statusSystem,
+                statusCode,
                 organizationReference,
                 partOfReference);
 
@@ -219,13 +226,7 @@ public class LocationController : ControllerBase
 
     private bool HasValidQueryValue(string parameterName, string? value)
     {
-        if (!Request.Query.ContainsKey(parameterName))
-            return true;
-
-        var values = Request.Query[parameterName];
-        return values.Count == 1 &&
-               !string.IsNullOrWhiteSpace(value) &&
-               !value.Contains(',');
+        return FhirSearchParameterParsing.HasValidQueryValue(Request.Query, parameterName, value);
     }
 
     private static bool TryParseIdentifier(
@@ -236,10 +237,8 @@ public class LocationController : ControllerBase
         system = null;
         value = null;
 
-        if (identifier is null)
+        if (string.IsNullOrEmpty(identifier))
             return true;
-        if (identifier.Length == 0)
-            return false;
 
         var separatorIndex = identifier.IndexOf('|');
         if (separatorIndex < 0)
@@ -267,7 +266,7 @@ public class LocationController : ControllerBase
         out string? normalizedReference)
     {
         normalizedReference = null;
-        if (reference is null)
+        if (string.IsNullOrEmpty(reference))
             return true;
 
         var value = reference.Trim().TrimEnd('/');

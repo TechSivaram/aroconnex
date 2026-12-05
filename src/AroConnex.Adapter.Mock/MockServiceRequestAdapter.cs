@@ -74,12 +74,12 @@ public class MockServiceRequestAdapter : IServiceRequestAdapter
                      criteria.EncounterReference) &&
                  MedicationSearchMatcher.MatchesDate(request.AuthoredOn, criteria.Authored) &&
                  MedicationSearchMatcher.MatchesStatus(
-                     request.Status?.ToString(),
+                     request.Status,
                      StatusSystem,
                      criteria.StatusSystem,
                      criteria.StatusCode) &&
                  MedicationSearchMatcher.MatchesStatus(
-                     request.Intent?.ToString(),
+                     request.Intent,
                      IntentSystem,
                      criteria.IntentSystem,
                      criteria.IntentCode) &&

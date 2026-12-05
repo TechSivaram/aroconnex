@@ -81,12 +81,12 @@ public class MockCarePlanAdapter : ICarePlanAdapter
                      carePlan.Encounter?.Reference,
                      criteria.EncounterReference) &&
                  MedicationSearchMatcher.MatchesStatus(
-                     carePlan.Status?.ToString(),
+                     carePlan.Status,
                      StatusSystem,
                      criteria.StatusSystem,
                      criteria.StatusCode) &&
                  MedicationSearchMatcher.MatchesStatus(
-                     carePlan.Intent?.ToString(),
+                     carePlan.Intent,
                      IntentSystem,
                      criteria.IntentSystem,
                      criteria.IntentCode) &&

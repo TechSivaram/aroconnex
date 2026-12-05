@@ -193,7 +193,7 @@ public class MockPractitionerAdapter : IPractitionerAdapter
 
     private static bool MatchesName(Practitioner practitioner, string? search)
     {
-        if (search is null)
+        if (string.IsNullOrEmpty(search))
             return true;
 
         return practitioner.Name.Any(name =>
@@ -203,16 +203,15 @@ public class MockPractitionerAdapter : IPractitionerAdapter
                 fullNameParts = fullNameParts.Append(name.Family);
 
             var fullName = string.Join(" ", fullNameParts);
-            return Contains(name.Text, search) ||
-                   Contains(name.Family, search) ||
-                   name.Given.Any(given => Contains(given, search)) ||
-                   Contains(fullName, search);
+            return MatchesString(name.Text, search) ||
+                   MatchesString(name.Family, search) ||
+                   name.Given.Any(given => MatchesString(given, search)) ||
+                   MatchesString(fullName, search);
         });
     }
 
-    private static bool Contains(string? value, string search)
+    private static bool MatchesString(string? value, string search)
     {
-        return value is not null &&
-               value.Contains(search, StringComparison.OrdinalIgnoreCase);
+        return MedicationSearchMatcher.MatchesString(value, search);
     }
 }

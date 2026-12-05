@@ -170,22 +170,16 @@ public class MockObservationAdapter : IObservationAdapter
                concepts.Any(concept => MatchesToken(concept, system, code));
     }
 
-    private static bool MatchesStatus(ObservationStatus? status, string? system, string? search)
+    private static bool MatchesStatus(
+        ObservationStatus? status,
+        string? system,
+        string? search)
     {
-        if (system is not null &&
-            !string.Equals(
-                system,
-                "http://hl7.org/fhir/observation-status",
-                StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        return search is null ||
-               string.Equals(
-                   NormalizeCode(status?.ToString() ?? string.Empty),
-                   NormalizeCode(search),
-                   StringComparison.OrdinalIgnoreCase);
+        return MedicationSearchMatcher.MatchesStatus(
+            status,
+            "http://hl7.org/fhir/observation-status",
+            system,
+            search);
     }
 
     private static bool MatchesReference(string? actual, string? search)
@@ -205,39 +199,10 @@ public class MockObservationAdapter : IObservationAdapter
             : reference;
     }
 
-    private static string NormalizeCode(string value)
-    {
-        return value.Replace("-", string.Empty, StringComparison.Ordinal);
-    }
-
     private static bool MatchesEffectiveDate(
         DataType? effective,
         DateSearchCriteria? search)
     {
-        if (search is null)
-            return true;
-
-        return effective switch
-        {
-            FhirDateTime dateTime when DateSearchMatcher.TryParseDate(dateTime.Value, out var date) =>
-                DateSearchMatcher.Matches(search, date, date),
-            Instant instant when DateSearchMatcher.TryParseDate(
-                instant.Value?.ToString(),
-                out var instantDate) =>
-                DateSearchMatcher.Matches(search, instantDate, instantDate),
-            Period period => DateSearchMatcher.Matches(
-                search,
-                ParseDate(period.Start),
-                ParseDate(period.End)),
-            Timing timing => timing.Event.Any(eventDate =>
-                DateSearchMatcher.TryParseDate(eventDate, out var date) &&
-                DateSearchMatcher.Matches(search, date, date)),
-            _ => false
-        };
-    }
-
-    private static DateTimeOffset? ParseDate(string? value)
-    {
-        return DateSearchMatcher.TryParseDate(value, out var date) ? date : null;
+        return MedicationSearchMatcher.MatchesDate(effective, search);
     }
 }

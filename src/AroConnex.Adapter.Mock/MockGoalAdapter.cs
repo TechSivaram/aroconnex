@@ -64,7 +64,7 @@ public class MockGoalAdapter : IGoalAdapter
                      goal.Subject?.Reference,
                      criteria.SubjectReference) &&
                  MedicationSearchMatcher.MatchesStatus(
-                     goal.LifecycleStatus?.ToString(),
+                     goal.LifecycleStatus,
                      LifecycleStatusSystem,
                      criteria.LifecycleStatusSystem,
                      criteria.LifecycleStatusCode) &&

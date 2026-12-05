@@ -121,7 +121,7 @@ public class MockDocumentReferenceAdapter : IDocumentReferenceAdapter
                      criteria.CategorySystem,
                      criteria.CategoryCode) &&
                  MedicationSearchMatcher.MatchesStatus(
-                     document.Status?.ToString(),
+                     document.Status,
                      StatusSystem,
                      criteria.StatusSystem,
                      criteria.StatusCode) &&

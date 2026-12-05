@@ -104,7 +104,7 @@ public class MockCompositionAdapter : ICompositionAdapter
                      criteria.CategorySystem,
                      criteria.CategoryCode) &&
                  MedicationSearchMatcher.MatchesStatus(
-                     composition.Status?.ToString(),
+                     composition.Status,
                      StatusSystem,
                      criteria.StatusSystem,
                      criteria.StatusCode) &&
@@ -124,7 +124,7 @@ public class MockCompositionAdapter : ICompositionAdapter
                           criteria.SectionSystem,
                           criteria.SectionCode))) &&
                  MedicationSearchMatcher.MatchesStatus(
-                     composition.Confidentiality?.ToString(),
+                     composition.Confidentiality,
                      ConfidentialitySystem,
                      criteria.ConfidentialitySystem,
                      criteria.ConfidentialityCode) &&
@@ -173,8 +173,7 @@ public class MockCompositionAdapter : ICompositionAdapter
     }
 
     private static bool MatchesTitle(string? title, string? search) =>
-        search is null ||
-        title?.StartsWith(search, StringComparison.OrdinalIgnoreCase) == true;
+        MedicationSearchMatcher.MatchesString(title, search);
 
     private void AddSample(
         string id,

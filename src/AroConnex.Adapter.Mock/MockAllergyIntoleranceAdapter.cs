@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using AroConnex.Adapter.Abstractions;
 using Hl7.Fhir.Model;
+using Hl7.Fhir.Utility;
 using Task = System.Threading.Tasks.Task;
 
 namespace AroConnex.Adapter.Mock;
@@ -85,17 +86,17 @@ public class MockAllergyIntoleranceAdapter : IAllergyIntoleranceAdapter
                      criteria.VerificationStatusSystem,
                      criteria.VerificationStatusCode) &&
                  MatchesPrimitiveCode(
-                     allergy.Type?.ToString(),
+                     EnumUtility.GetLiteral(allergy.Type),
                      "http://hl7.org/fhir/allergy-intolerance-type",
                      criteria.TypeSystem,
                      criteria.Type) &&
                  MatchesPrimitiveCodes(
-                     allergy.Category.Select(category => category?.ToString() ?? string.Empty),
+                     allergy.Category.Select(category => EnumUtility.GetLiteral(category) ?? string.Empty),
                      "http://hl7.org/fhir/allergy-intolerance-category",
                      criteria.CategorySystem,
                      criteria.Category) &&
                  MatchesPrimitiveCode(
-                     allergy.Criticality?.ToString(),
+                     EnumUtility.GetLiteral(allergy.Criticality),
                      "http://hl7.org/fhir/allergy-intolerance-criticality",
                      criteria.CriticalitySystem,
                      criteria.Criticality) &&
@@ -211,13 +212,16 @@ public class MockAllergyIntoleranceAdapter : IAllergyIntoleranceAdapter
         string? searchSystem,
         string? searchCode)
     {
+        if (searchSystem is null && searchCode is null)
+            return true;
+
+        if (actual is null)
+            return false;
+
         return (searchSystem is null ||
                 string.Equals(actualSystem, searchSystem, StringComparison.Ordinal)) &&
                (searchCode is null ||
-                string.Equals(
-                    NormalizeCode(actual),
-                    NormalizeCode(searchCode),
-                    StringComparison.OrdinalIgnoreCase));
+                string.Equals(actual, searchCode, StringComparison.Ordinal));
     }
 
     private static bool MatchesPrimitiveCodes(
@@ -230,15 +234,7 @@ public class MockAllergyIntoleranceAdapter : IAllergyIntoleranceAdapter
                (searchSystem is null ||
                 string.Equals(actualSystem, searchSystem, StringComparison.Ordinal)) &&
                (searchCode is null ||
-                   string.Equals(
-                       NormalizeCode(actual),
-                       NormalizeCode(searchCode),
-                       StringComparison.OrdinalIgnoreCase)));
-    }
-
-    private static string? NormalizeCode(string? value)
-    {
-        return value?.Replace("-", string.Empty, StringComparison.Ordinal);
+                   string.Equals(actual, searchCode, StringComparison.Ordinal)));
     }
 
     private static bool MatchesReference(string? actual, string? search)
@@ -266,7 +262,7 @@ public class MockAllergyIntoleranceAdapter : IAllergyIntoleranceAdapter
             return true;
 
         return reactions.Any(reaction =>
-            DateSearchMatcher.TryParseDate(reaction.Onset, out var date) &&
-            DateSearchMatcher.Matches(search, date, date));
+            DateSearchMatcher.TryParseDateRange(reaction.Onset, out var range) &&
+            DateSearchMatcher.Matches(search, range));
     }
 }

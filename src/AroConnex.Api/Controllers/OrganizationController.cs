@@ -78,7 +78,7 @@ public class OrganizationController : ControllerBase
             !HasValidQueryValue("active", active))
         {
             return InvalidSearch(
-                "Each Organization search parameter must be provided once and must not be empty.");
+                "Each Organization search parameter must be provided once.");
         }
 
         if (!TryParseIdentifier(identifier, out var identifierSystem, out var identifierValue))
@@ -89,7 +89,7 @@ public class OrganizationController : ControllerBase
                 "The type search parameter must be a code or a system|code token.");
 
         bool? activeValue = null;
-        if (active is not null)
+        if (!string.IsNullOrEmpty(active))
         {
             if (!bool.TryParse(active, out var parsedActive))
                 return InvalidSearch("The active search parameter must be true or false.");
@@ -219,11 +219,11 @@ public class OrganizationController : ControllerBase
 
     private bool HasValidQueryValue(string parameterName, string? value)
     {
-        if (!Request.Query.ContainsKey(parameterName))
-            return true;
-
-        var values = Request.Query[parameterName];
-        return values.Count == 1 && !string.IsNullOrWhiteSpace(value);
+        return FhirSearchParameterParsing.HasValidQueryValue(
+            Request.Query,
+            parameterName,
+            value,
+            rejectComma: false);
     }
 
     private static bool TryParseIdentifier(
@@ -234,10 +234,8 @@ public class OrganizationController : ControllerBase
         system = null;
         value = null;
 
-        if (identifier is null)
+        if (string.IsNullOrEmpty(identifier))
             return true;
-        if (identifier.Length == 0)
-            return false;
 
         var separatorIndex = identifier.IndexOf('|');
         if (separatorIndex < 0)
@@ -264,35 +262,7 @@ public class OrganizationController : ControllerBase
         out string? system,
         out string? code)
     {
-        system = null;
-        code = null;
-
-        if (type is null)
-            return true;
-        if (type.Length == 0)
-            return false;
-
-        var separatorIndex = type.IndexOf('|');
-        if (separatorIndex < 0)
-        {
-            code = type;
-            return true;
-        }
-
-        if (type.IndexOf('|', separatorIndex + 1) >= 0)
-            return false;
-
-        var parsedSystem = type[..separatorIndex];
-        var parsedCode = type[(separatorIndex + 1)..];
-        if (string.IsNullOrWhiteSpace(parsedSystem) ||
-            string.IsNullOrWhiteSpace(parsedCode))
-        {
-            return false;
-        }
-
-        system = parsedSystem;
-        code = parsedCode;
-        return true;
+        return FhirSearchParameterParsing.TryParseToken(type, out system, out code);
     }
 
     private ContentResult InvalidSearch(string diagnostics)

@@ -94,7 +94,7 @@ public class HealthcareServiceController : ControllerBase
             !HasValidQueryValue("service-type", serviceType))
         {
             return InvalidSearch(
-                "Each HealthcareService search parameter must be provided once and must not be empty.");
+                "Each HealthcareService search parameter must be provided once.");
         }
 
         if (!TryParseIdentifier(identifier, out var identifierSystem, out var identifierValue))
@@ -105,7 +105,7 @@ public class HealthcareServiceController : ControllerBase
                 "The service-type search parameter must be a code or a system|code token.");
 
         bool? activeValue = null;
-        if (active is not null)
+        if (!string.IsNullOrEmpty(active))
         {
             if (!bool.TryParse(active, out var parsedActive))
                 return InvalidSearch("The active search parameter must be true or false.");
@@ -241,13 +241,7 @@ public class HealthcareServiceController : ControllerBase
 
     private bool HasValidQueryValue(string parameterName, string? value)
     {
-        if (!Request.Query.ContainsKey(parameterName))
-            return true;
-
-        var values = Request.Query[parameterName];
-        return values.Count == 1 &&
-               !string.IsNullOrWhiteSpace(value) &&
-               !value.Contains(',');
+        return FhirSearchParameterParsing.HasValidQueryValue(Request.Query, parameterName, value);
     }
 
     private static bool TryParseIdentifier(
@@ -258,10 +252,8 @@ public class HealthcareServiceController : ControllerBase
         system = null;
         value = null;
 
-        if (identifier is null)
+        if (string.IsNullOrEmpty(identifier))
             return true;
-        if (identifier.Length == 0)
-            return false;
 
         var separatorIndex = identifier.IndexOf('|');
         if (separatorIndex < 0)
@@ -288,35 +280,7 @@ public class HealthcareServiceController : ControllerBase
         out string? system,
         out string? code)
     {
-        system = null;
-        code = null;
-
-        if (token is null)
-            return true;
-        if (token.Length == 0)
-            return false;
-
-        var separatorIndex = token.IndexOf('|');
-        if (separatorIndex < 0)
-        {
-            code = token;
-            return true;
-        }
-
-        if (token.IndexOf('|', separatorIndex + 1) >= 0)
-            return false;
-
-        var parsedSystem = token[..separatorIndex];
-        var parsedCode = token[(separatorIndex + 1)..];
-        if (string.IsNullOrWhiteSpace(parsedSystem) ||
-            string.IsNullOrWhiteSpace(parsedCode))
-        {
-            return false;
-        }
-
-        system = parsedSystem;
-        code = parsedCode;
-        return true;
+        return FhirSearchParameterParsing.TryParseToken(token, out system, out code);
     }
 
     private static bool TryParseReference(
@@ -325,7 +289,7 @@ public class HealthcareServiceController : ControllerBase
         out string? normalizedReference)
     {
         normalizedReference = null;
-        if (reference is null)
+        if (string.IsNullOrEmpty(reference))
             return true;
 
         var value = reference.Trim().TrimEnd('/');

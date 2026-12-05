@@ -90,7 +90,7 @@ public class MockMedicationAdapter : IMedicationAdapter
                      medication.Manufacturer?.Reference,
                      criteria.ManufacturerReference) &&
                  MedicationSearchMatcher.MatchesStatus(
-                     medication.Status?.ToString(),
+                     medication.Status,
                      StatusSystem,
                      criteria.StatusSystem,
                      criteria.StatusCode)))

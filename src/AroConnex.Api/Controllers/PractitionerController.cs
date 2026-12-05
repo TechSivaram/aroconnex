@@ -76,16 +76,16 @@ public class PractitionerController : ControllerBase
             !HasValidQueryValue("active", active))
         {
             return InvalidSearch(
-                "Each Practitioner search parameter must be provided once and must not be empty.");
+                "Each Practitioner search parameter must be provided once.");
         }
 
         if (!TryParseIdentifier(identifier, out var identifierSystem, out var identifierValue))
             return InvalidSearch("The identifier search parameter is invalid.");
 
-        if (active is not null && !bool.TryParse(active, out _))
+        if (!string.IsNullOrEmpty(active) && !bool.TryParse(active, out _))
             return InvalidSearch("The active search parameter must be true or false.");
 
-        bool? activeValue = active is null ? null : bool.Parse(active);
+        bool? activeValue = string.IsNullOrEmpty(active) ? null : bool.Parse(active);
         var criteria = identifier is null && name is null && activeValue is null
             ? null
             : new PractitionerSearchCriteria(
@@ -202,11 +202,11 @@ public class PractitionerController : ControllerBase
 
     private bool HasValidQueryValue(string parameterName, string? value)
     {
-        if (!Request.Query.ContainsKey(parameterName))
-            return true;
-
-        var values = Request.Query[parameterName];
-        return values.Count == 1 && !string.IsNullOrWhiteSpace(value);
+        return FhirSearchParameterParsing.HasValidQueryValue(
+            Request.Query,
+            parameterName,
+            value,
+            rejectComma: false);
     }
 
     private static bool TryParseIdentifier(
@@ -217,10 +217,8 @@ public class PractitionerController : ControllerBase
         system = null;
         value = null;
 
-        if (identifier is null)
+        if (string.IsNullOrEmpty(identifier))
             return true;
-        if (identifier.Length == 0)
-            return false;
 
         var separatorIndex = identifier.IndexOf('|');
         if (separatorIndex < 0)

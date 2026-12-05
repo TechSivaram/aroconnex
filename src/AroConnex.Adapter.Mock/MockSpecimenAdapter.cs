@@ -75,7 +75,7 @@ public class MockSpecimenAdapter : ISpecimenAdapter
                      criteria.TypeSystem,
                      criteria.TypeCode) &&
                  MedicationSearchMatcher.MatchesStatus(
-                     specimen.Status?.ToString(),
+                     specimen.Status,
                      StatusSystem,
                      criteria.StatusSystem,
                      criteria.StatusCode) &&

@@ -62,7 +62,7 @@ public class MockEndpointAdapter : IEndpointAdapter
                 criteria is null ||
                 (MatchesIdentifier(endpoint, criteria) &&
                  MatchesName(endpoint, criteria.Name) &&
-                 MatchesStatus(endpoint, criteria.Status) &&
+                 MatchesStatus(endpoint, criteria.StatusSystem, criteria.StatusCode) &&
                  MatchesConnectionType(endpoint, criteria) &&
                  MatchesReference(
                      endpoint.ManagingOrganization?.Reference,
@@ -167,14 +167,19 @@ public class MockEndpointAdapter : IEndpointAdapter
 
     private static bool MatchesName(Endpoint endpoint, string? search)
     {
-        return search is null ||
-               endpoint.Name?.Contains(search, StringComparison.OrdinalIgnoreCase) == true;
+        return MedicationSearchMatcher.MatchesString(endpoint.Name, search);
     }
 
-    private static bool MatchesStatus(Endpoint endpoint, string? status)
+    private static bool MatchesStatus(
+        Endpoint endpoint,
+        string? searchSystem,
+        string? searchCode)
     {
-        return status is null ||
-               string.Equals(endpoint.Status.ToString(), status, StringComparison.OrdinalIgnoreCase);
+        return MedicationSearchMatcher.MatchesStatus(
+            endpoint.Status,
+            "http://hl7.org/fhir/endpoint-status",
+            searchSystem,
+            searchCode);
     }
 
     private static bool MatchesConnectionType(

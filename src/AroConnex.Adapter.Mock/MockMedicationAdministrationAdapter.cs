@@ -77,7 +77,7 @@ public class MockMedicationAdministrationAdapter : IMedicationAdministrationAdap
                      administration.Medication,
                      criteria.MedicationReference) &&
                  MedicationSearchMatcher.MatchesStatus(
-                     administration.Status?.ToString(),
+                     administration.Status,
                      StatusSystem,
                      criteria.StatusSystem,
                      criteria.StatusCode) &&

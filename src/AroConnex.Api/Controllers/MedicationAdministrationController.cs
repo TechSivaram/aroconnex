@@ -92,7 +92,7 @@ public class MedicationAdministrationController : ControllerBase
             !HasValidQueryValue("code", code))
         {
             return InvalidSearch(
-                "Each MedicationAdministration search parameter must be provided once, must not be empty, and must not contain a comma-separated OR list.");
+                "Each MedicationAdministration search parameter must be provided once and must not contain a comma-separated OR list.");
         }
 
         if (!FhirSearchParameterParsing.TryParseReference(patient, "Patient", out var patientReference))
@@ -261,12 +261,7 @@ public class MedicationAdministrationController : ControllerBase
 
     private bool HasValidQueryValue(string name, string? value)
     {
-        if (!Request.Query.ContainsKey(name))
-            return true;
-
-        return Request.Query[name].Count == 1 &&
-               !string.IsNullOrWhiteSpace(value) &&
-               !value.Contains(',');
+        return FhirSearchParameterParsing.HasValidQueryValue(Request.Query, name, value);
     }
 
     private ContentResult NotAcceptable()

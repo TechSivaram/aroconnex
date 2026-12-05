@@ -85,7 +85,7 @@ public class MockExplanationOfBenefitAdapter : IExplanationOfBenefitAdapter
                      explanation.Patient?.Reference,
                      criteria.PatientReference) &&
                  MedicationSearchMatcher.MatchesStatus(
-                     explanation.Status?.ToString(),
+                     explanation.Status,
                      StatusSystem,
                      criteria.StatusSystem,
                      criteria.StatusCode) &&
@@ -155,7 +155,7 @@ public class MockExplanationOfBenefitAdapter : IExplanationOfBenefitAdapter
     }
 
     private static bool MatchesString(string? value, string? search) =>
-        search is null || value?.StartsWith(search, StringComparison.OrdinalIgnoreCase) == true;
+        MedicationSearchMatcher.MatchesString(value, search);
 
     private void AddSample(
         string id,

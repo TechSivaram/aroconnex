@@ -4,4 +4,6 @@ public sealed record EncounterSearchCriteria(
     string? IdentifierSystem = null,
     string? IdentifierValue = null,
     string? PatientReference = null,
-    string? Status = null);
+    string? StatusSystem = null,
+    string? StatusCode = null,
+    DateSearchCriteria? Date = null);

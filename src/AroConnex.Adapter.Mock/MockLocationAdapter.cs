@@ -67,7 +67,7 @@ public class MockLocationAdapter : ILocationAdapter
                 criteria is null ||
                 (MatchesIdentifier(location, criteria) &&
                  MatchesName(location, criteria.Name) &&
-                 MatchesStatus(location, criteria.Status) &&
+                 MatchesStatus(location, criteria.StatusSystem, criteria.StatusCode) &&
                  MatchesReference(
                      location.ManagingOrganization?.Reference,
                      criteria.OrganizationReference,
@@ -205,14 +205,19 @@ public class MockLocationAdapter : ILocationAdapter
 
     private static bool MatchesName(Location location, string? search)
     {
-        return search is null ||
-               location.Name?.Contains(search, StringComparison.OrdinalIgnoreCase) == true;
+        return MedicationSearchMatcher.MatchesString(location.Name, search);
     }
 
-    private static bool MatchesStatus(Location location, string? status)
+    private static bool MatchesStatus(
+        Location location,
+        string? searchSystem,
+        string? searchCode)
     {
-        return status is null ||
-               string.Equals(location.Status?.ToString(), status, StringComparison.OrdinalIgnoreCase);
+        return MedicationSearchMatcher.MatchesStatus(
+            location.Status,
+            "http://hl7.org/fhir/location-status",
+            searchSystem,
+            searchCode);
     }
 
     private static bool MatchesReference(

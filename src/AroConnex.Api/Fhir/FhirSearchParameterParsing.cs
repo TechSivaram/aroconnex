@@ -1,15 +1,10 @@
-using System.Globalization;
-using System.Text.RegularExpressions;
 using AroConnex.Adapter.Abstractions;
+using Microsoft.AspNetCore.Http;
 
 namespace AroConnex.Api.Fhir;
 
 internal static class FhirSearchParameterParsing
 {
-    private static readonly Regex DateTimePattern = new(
-        @"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,7})?(?:Z|[+-]\d{2}:\d{2})$",
-        RegexOptions.CultureInvariant | RegexOptions.Compiled);
-
     public static bool TryParseToken(
         string? token,
         out string? system,
@@ -18,10 +13,8 @@ internal static class FhirSearchParameterParsing
         system = null;
         code = null;
 
-        if (token is null)
+        if (string.IsNullOrEmpty(token))
             return true;
-        if (token.Length == 0)
-            return false;
 
         var separatorIndex = token.IndexOf('|');
         if (separatorIndex < 0)
@@ -59,7 +52,7 @@ internal static class FhirSearchParameterParsing
         out string? normalizedReference)
     {
         normalizedReference = null;
-        if (reference is null)
+        if (string.IsNullOrEmpty(reference))
             return true;
 
         var value = reference.Trim().TrimEnd('/');
@@ -134,7 +127,7 @@ internal static class FhirSearchParameterParsing
         out DateSearchCriteria? criteria)
     {
         criteria = null;
-        if (search is null)
+        if (string.IsNullOrEmpty(search))
             return true;
 
         var prefix = "eq";
@@ -146,7 +139,8 @@ internal static class FhirSearchParameterParsing
             value = search[2..];
         }
 
-        if (!TryParseDateInterval(value, out var start, out var endExclusive))
+        if (!DateSearchRangeParser.TryParse(value, out var range) ||
+            range?.Start is not DateTimeOffset start)
             return false;
 
         var searchOperator = prefix switch
@@ -165,8 +159,32 @@ internal static class FhirSearchParameterParsing
         if (searchOperator is null)
             return false;
 
-        criteria = new DateSearchCriteria(start, endExclusive, searchOperator.Value);
+        criteria = new DateSearchCriteria(start, range.EndExclusive, searchOperator.Value)
+        {
+            StartUtcTicks = range.StartUtcTicks,
+            EndExclusiveUtcTicks = range.EndExclusiveUtcTicks
+        };
         return true;
+    }
+
+    public static bool HasValidQueryValue(
+        IQueryCollection query,
+        string name,
+        string? value,
+        bool rejectComma = true)
+    {
+        if (!query.TryGetValue(name, out var values))
+            return true;
+        if (values.Count != 1)
+            return false;
+
+        var rawValue = values[0] ?? string.Empty;
+        if (rawValue.Length == 0)
+            return true;
+
+        var normalizedValue = value ?? rawValue;
+        return !string.IsNullOrWhiteSpace(normalizedValue) &&
+               (!rejectComma || !rawValue.Contains(','));
     }
 
     public static bool IsValidFhirId(string id)
@@ -175,66 +193,6 @@ internal static class FhirSearchParameterParsing
                id.All(character =>
                    char.IsAsciiLetterOrDigit(character) ||
                    character is '-' or '.');
-    }
-
-    private static bool TryParseDateInterval(
-        string value,
-        out DateTimeOffset start,
-        out DateTimeOffset endExclusive)
-    {
-        start = default;
-        endExclusive = default;
-
-        if (value.Length == 4 &&
-            int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var year) &&
-            year is >= 1 and <= 9998)
-        {
-            start = new DateTimeOffset(year, 1, 1, 0, 0, 0, TimeSpan.Zero);
-            endExclusive = start.AddYears(1);
-            return true;
-        }
-
-        if (DateTime.TryParseExact(
-                value,
-                "yyyy-MM",
-                CultureInfo.InvariantCulture,
-                DateTimeStyles.None,
-                out var monthDate))
-        {
-            start = new DateTimeOffset(monthDate.Year, monthDate.Month, 1, 0, 0, 0, TimeSpan.Zero);
-            endExclusive = start.AddMonths(1);
-            return true;
-        }
-
-        if (DateTime.TryParseExact(
-                value,
-                "yyyy-MM-dd",
-                CultureInfo.InvariantCulture,
-                DateTimeStyles.None,
-                out var dayDate))
-        {
-            start = new DateTimeOffset(dayDate.Year, dayDate.Month, dayDate.Day, 0, 0, 0, TimeSpan.Zero);
-            endExclusive = start.AddDays(1);
-            return true;
-        }
-
-        if (!DateTimePattern.IsMatch(value) ||
-            !DateTimeOffset.TryParse(
-                value,
-                CultureInfo.InvariantCulture,
-                DateTimeStyles.None,
-                out var dateTime))
-        {
-            return false;
-        }
-
-        start = dateTime.ToUniversalTime();
-        var fractionIndex = value.IndexOf('.');
-        var precision = fractionIndex < 0
-            ? TimeSpan.TicksPerSecond
-            : (long)Math.Pow(10, 7 - (value.IndexOfAny(['Z', '+', '-'], fractionIndex) - fractionIndex - 1));
-        endExclusive = start.AddTicks(precision);
-        return true;
     }
 
     private static bool IsValidResourceType(string value)

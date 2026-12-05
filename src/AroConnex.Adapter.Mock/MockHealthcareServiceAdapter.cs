@@ -183,8 +183,7 @@ public class MockHealthcareServiceAdapter : IHealthcareServiceAdapter
 
     private static bool MatchesName(HealthcareService service, string? search)
     {
-        return search is null ||
-               service.Name?.Contains(search, StringComparison.OrdinalIgnoreCase) == true;
+        return MedicationSearchMatcher.MatchesString(service.Name, search);
     }
 
     private static bool MatchesType(

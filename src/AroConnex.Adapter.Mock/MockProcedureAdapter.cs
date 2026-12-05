@@ -66,7 +66,7 @@ public class MockProcedureAdapter : IProcedureAdapter
                      criteria.EncounterReference) &&
                  MedicationSearchMatcher.MatchesDate(procedure.Performed, criteria.Date) &&
                  MedicationSearchMatcher.MatchesStatus(
-                     procedure.Status?.ToString(),
+                     procedure.Status,
                      StatusSystem,
                      criteria.StatusSystem,
                      criteria.StatusCode) &&

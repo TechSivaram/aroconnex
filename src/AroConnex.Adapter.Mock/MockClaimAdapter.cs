@@ -89,12 +89,12 @@ public class MockClaimAdapter : IClaimAdapter
                      claim.Patient?.Reference,
                      criteria.PatientReference) &&
                  MedicationSearchMatcher.MatchesStatus(
-                     claim.Status?.ToString(),
+                     claim.Status,
                      StatusSystem,
                      criteria.StatusSystem,
                      criteria.StatusCode) &&
                  MedicationSearchMatcher.MatchesStatus(
-                     claim.Use?.ToString(),
+                     claim.Use,
                      UseSystem,
                      criteria.UseSystem,
                      criteria.UseCode) &&

@@ -14,6 +14,8 @@ namespace AroConnex.Api.Controllers;
 [Route("Endpoint")]
 public class EndpointController : ControllerBase
 {
+    private const string StatusSystem = "http://hl7.org/fhir/endpoint-status";
+
     private static readonly HashSet<string> SupportedSearchParameters =
     [
         "identifier",
@@ -22,9 +24,6 @@ public class EndpointController : ControllerBase
         "connection-type",
         "organization"
     ];
-
-    private static readonly HashSet<string> EndpointStatuses =
-        ["active", "suspended", "error", "off", "test"];
 
     private readonly EndpointService _endpointService;
 
@@ -91,7 +90,7 @@ public class EndpointController : ControllerBase
             !HasValidQueryValue("organization", organization))
         {
             return InvalidSearch(
-                "Each Endpoint search parameter must be provided once and must not be empty.");
+                "Each Endpoint search parameter must be provided once.");
         }
 
         if (!TryParseIdentifier(identifier, out var identifierSystem, out var identifierValue))
@@ -106,9 +105,14 @@ public class EndpointController : ControllerBase
                 "The connection-type search parameter must be a code or a system|code token.");
         }
 
-        if (status is not null && !EndpointStatuses.Contains(status))
-            return InvalidSearch(
-                "The status search parameter must be active, suspended, error, off, or test.");
+        if (!FhirSearchParameterParsing.TryParseToken(
+                status,
+                StatusSystem,
+                out var statusSystem,
+                out var statusCode))
+        {
+            return InvalidSearch("The status token has an invalid format.");
+        }
 
         if (!TryParseReference(organization, "Organization", out var organizationReference))
             return InvalidSearch("The organization parameter must identify an Organization.");
@@ -116,7 +120,8 @@ public class EndpointController : ControllerBase
         var normalizedName = name?.Trim();
         var criteria = identifier is null &&
                        normalizedName is null &&
-                       status is null &&
+                       statusSystem is null &&
+                       statusCode is null &&
                        connectionType is null &&
                        organizationReference is null
             ? null
@@ -124,7 +129,8 @@ public class EndpointController : ControllerBase
                 identifierSystem,
                 identifierValue,
                 normalizedName,
-                status,
+                statusSystem,
+                statusCode,
                 connectionTypeSystem,
                 connectionTypeCode,
                 organizationReference);
@@ -228,13 +234,7 @@ public class EndpointController : ControllerBase
 
     private bool HasValidQueryValue(string parameterName, string? value)
     {
-        if (!Request.Query.ContainsKey(parameterName))
-            return true;
-
-        var values = Request.Query[parameterName];
-        return values.Count == 1 &&
-               !string.IsNullOrWhiteSpace(value) &&
-               !value.Contains(',');
+        return FhirSearchParameterParsing.HasValidQueryValue(Request.Query, parameterName, value);
     }
 
     private static bool TryParseIdentifier(
@@ -245,10 +245,8 @@ public class EndpointController : ControllerBase
         system = null;
         value = null;
 
-        if (identifier is null)
+        if (string.IsNullOrEmpty(identifier))
             return true;
-        if (identifier.Length == 0)
-            return false;
 
         var separatorIndex = identifier.IndexOf('|');
         if (separatorIndex < 0)
@@ -275,35 +273,7 @@ public class EndpointController : ControllerBase
         out string? system,
         out string? code)
     {
-        system = null;
-        code = null;
-
-        if (token is null)
-            return true;
-        if (token.Length == 0)
-            return false;
-
-        var separatorIndex = token.IndexOf('|');
-        if (separatorIndex < 0)
-        {
-            code = token;
-            return true;
-        }
-
-        if (token.IndexOf('|', separatorIndex + 1) >= 0)
-            return false;
-
-        var parsedSystem = token[..separatorIndex];
-        var parsedCode = token[(separatorIndex + 1)..];
-        if (string.IsNullOrWhiteSpace(parsedSystem) ||
-            string.IsNullOrWhiteSpace(parsedCode))
-        {
-            return false;
-        }
-
-        system = parsedSystem;
-        code = parsedCode;
-        return true;
+        return FhirSearchParameterParsing.TryParseToken(token, out system, out code);
     }
 
     private static bool TryParseReference(
@@ -312,7 +282,7 @@ public class EndpointController : ControllerBase
         out string? normalizedReference)
     {
         normalizedReference = null;
-        if (reference is null)
+        if (string.IsNullOrEmpty(reference))
             return true;
 
         var value = reference.Trim().TrimEnd('/');

@@ -76,7 +76,7 @@ public class MockCareTeamAdapter : ICareTeamAdapter
                      careTeam.Encounter?.Reference,
                      criteria.EncounterReference) &&
                  MedicationSearchMatcher.MatchesStatus(
-                     careTeam.Status?.ToString(),
+                     careTeam.Status,
                      StatusSystem,
                      criteria.StatusSystem,
                      criteria.StatusCode) &&

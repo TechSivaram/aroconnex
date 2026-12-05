@@ -226,12 +226,9 @@ public class MockConditionAdapter : IConditionAdapter
 
         return onset switch
         {
-            FhirDateTime dateTime when DateSearchMatcher.TryParseDate(dateTime.Value, out var date) =>
-                DateSearchMatcher.Matches(search, date, date),
-            Period period => DateSearchMatcher.Matches(
-                search,
-                ParseDate(period.Start),
-                ParseDate(period.End)),
+            FhirDateTime dateTime when DateSearchMatcher.TryParseDateRange(dateTime.Value, out var range) =>
+                DateSearchMatcher.Matches(search, range),
+            Period period => DateSearchMatcher.Matches(search, DateSearchMatcher.ParsePeriod(period)),
             _ => false
         };
     }
@@ -243,12 +240,6 @@ public class MockConditionAdapter : IConditionAdapter
         if (search is null)
             return true;
 
-        var date = ParseDate(recordedDate);
-        return DateSearchMatcher.Matches(search, date, date);
-    }
-
-    private static DateTimeOffset? ParseDate(string? value)
-    {
-        return DateSearchMatcher.TryParseDate(value, out var date) ? date : null;
+        return MedicationSearchMatcher.MatchesDate(recordedDate, search);
     }
 }

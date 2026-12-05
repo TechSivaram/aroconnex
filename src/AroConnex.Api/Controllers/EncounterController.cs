@@ -13,19 +13,7 @@ namespace AroConnex.Api.Controllers;
 [Route("Encounter")]
 public class EncounterController : ControllerBase
 {
-    private static readonly HashSet<string> EncounterStatuses = new(
-        [
-            "planned",
-            "arrived",
-            "triaged",
-            "in-progress",
-            "onleave",
-            "finished",
-            "cancelled",
-            "entered-in-error",
-            "unknown"
-        ],
-        StringComparer.OrdinalIgnoreCase);
+    private const string StatusSystem = "http://hl7.org/fhir/encounter-status";
 
     private readonly EncounterService _encounterService;
 
@@ -77,6 +65,7 @@ public class EncounterController : ControllerBase
         [FromQuery] string? identifier,
         [FromQuery] string? patient,
         [FromQuery] string? status,
+        [FromQuery] string? date,
         CancellationToken cancellationToken)
     {
         if (!FhirHttpResponses.AcceptsFhirJson(Request))
@@ -87,10 +76,11 @@ public class EncounterController : ControllerBase
 
         if (!HasValidQueryValue("identifier", identifier) ||
             !HasValidQueryValue("patient", patient) ||
-            !HasValidQueryValue("status", status))
+            !HasValidQueryValue("status", status) ||
+            !HasValidQueryValue("date", date))
         {
             return InvalidSearch(
-                "Each Encounter search parameter must be provided once and must not be empty.");
+                "Each Encounter search parameter must be provided once.");
         }
 
         if (!TryParseIdentifier(identifier, out var identifierSystem, out var identifierValue))
@@ -99,16 +89,32 @@ public class EncounterController : ControllerBase
         if (!TryParsePatientReference(patient, out var patientReference))
             return InvalidSearch("The patient search parameter must identify a Patient.");
 
-        if (status is not null && !EncounterStatuses.Contains(status))
-            return InvalidSearch("The status search parameter is not a valid Encounter status.");
+        if (!FhirSearchParameterParsing.TryParseToken(
+                status,
+                StatusSystem,
+                out var statusSystem,
+                out var statusCode))
+        {
+            return InvalidSearch("The status token has an invalid format.");
+        }
 
-        var criteria = identifier is null && patient is null && status is null
+        if (!FhirSearchParameterParsing.TryParseDate(date, out var dateCriteria))
+            return InvalidSearch("The date value or prefix is invalid or unsupported.");
+
+        var criteria = identifierSystem is null &&
+                       identifierValue is null &&
+                       patientReference is null &&
+                       statusSystem is null &&
+                       statusCode is null &&
+                       dateCriteria is null
             ? null
             : new EncounterSearchCriteria(
                 identifierSystem,
                 identifierValue,
                 patientReference,
-                status);
+                statusSystem,
+                statusCode,
+                dateCriteria);
 
         var encounters = await _encounterService.SearchAsync(
             criteria, cancellationToken);
@@ -218,11 +224,11 @@ public class EncounterController : ControllerBase
 
     private bool HasValidQueryValue(string name, string? value)
     {
-        if (!Request.Query.ContainsKey(name))
-            return true;
-
-        var values = Request.Query[name];
-        return values.Count == 1 && !string.IsNullOrEmpty(value);
+        return FhirSearchParameterParsing.HasValidQueryValue(
+            Request.Query,
+            name,
+            value,
+            rejectComma: false);
     }
 
     private static bool TryParseIdentifier(
@@ -233,10 +239,8 @@ public class EncounterController : ControllerBase
         system = null;
         value = null;
 
-        if (identifier is null)
+        if (string.IsNullOrEmpty(identifier))
             return true;
-        if (identifier.Length == 0)
-            return false;
 
         var separatorIndex = identifier.IndexOf('|');
         if (separatorIndex < 0)
@@ -263,7 +267,7 @@ public class EncounterController : ControllerBase
         out string? patientReference)
     {
         patientReference = null;
-        if (patient is null)
+        if (string.IsNullOrEmpty(patient))
             return true;
 
         var reference = patient.Trim().TrimEnd('/');

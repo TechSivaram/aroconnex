@@ -14,5 +14,9 @@ public enum DateSearchOperator
 
 public sealed record DateSearchCriteria(
     DateTimeOffset Start,
-    DateTimeOffset EndExclusive,
-    DateSearchOperator Operator);
+    DateTimeOffset? EndExclusive,
+    DateSearchOperator Operator)
+{
+    public long? StartUtcTicks { get; init; }
+    public long? EndExclusiveUtcTicks { get; init; }
+}
