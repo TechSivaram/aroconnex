@@ -93,6 +93,18 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
         {
             SetSpecimenOperation(operation, context, actionName);
         }
+        else if (controllerType == typeof(CarePlanController))
+        {
+            SetCarePlanOperation(operation, context, actionName);
+        }
+        else if (controllerType == typeof(GoalController))
+        {
+            SetGoalOperation(operation, context, actionName);
+        }
+        else if (controllerType == typeof(CareTeamController))
+        {
+            SetCareTeamOperation(operation, context, actionName);
+        }
         else if (controllerType == typeof(FhirMetadataController))
         {
             operation.Summary = "Get FHIR capability metadata";
@@ -974,6 +986,156 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
                     typeof(Specimen),
                     "FHIR R4 Specimen resource.",
                     SpecimenExample);
+                break;
+        }
+    }
+
+    private static void SetCarePlanOperation(
+        OpenApiOperation operation,
+        OperationFilterContext context,
+        string actionName)
+    {
+        switch (actionName)
+        {
+            case nameof(CarePlanController.GetById):
+                operation.Summary = "Read a CarePlan";
+                operation.Description = "Returns a CarePlan by its FHIR logical ID.";
+                break;
+            case nameof(CarePlanController.Search):
+                operation.Summary = "Search CarePlans";
+                operation.Description =
+                    "Search CarePlans by patient, subject, encounter, status, intent, category, date, goal, " +
+                    "activity code/date, performer and/or parent CarePlan. Filters combine with AND.";
+                SetParameterDescription(operation, "patient", "Patient reference, for example Patient/patient-001.");
+                SetParameterDescription(operation, "subject", "Patient or Group subject reference.");
+                SetParameterDescription(operation, "encounter", "Encounter reference.");
+                SetParameterDescription(operation, "status", "CarePlan request-status token.");
+                SetParameterDescription(operation, "intent", "CarePlan request-intent token.");
+                SetParameterDescription(operation, "category", "CarePlan category token.");
+                SetParameterDescription(operation, "date", "FHIR date search against CarePlan.period; supports eq, ne, gt, ge, lt, le, sa and eb.");
+                SetParameterDescription(operation, "goal", "Goal reference.");
+                SetParameterDescription(operation, "activity-code", "Token for an inline CarePlan activity code.");
+                SetParameterDescription(operation, "activity-date", "FHIR date search against scheduled activity; supports eq, ne, gt, ge, lt, le, sa and eb.");
+                SetParameterDescription(operation, "performer", "Reference to a permitted activity performer.");
+                SetParameterDescription(operation, "part-of", "Parent CarePlan reference.");
+                SetSearchExample(operation, CarePlanSearchExample);
+                break;
+            case nameof(CarePlanController.Create):
+                operation.Summary = "Create a CarePlan";
+                operation.Description = "Creates a CarePlan from a FHIR R4 JSON resource.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(CarePlan),
+                    "FHIR R4 CarePlan resource.",
+                    CarePlanExample);
+                break;
+            case nameof(CarePlanController.Update):
+                operation.Summary = "Update a CarePlan";
+                operation.Description = "Updates a CarePlan; its ID must match the URL ID.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(CarePlan),
+                    "FHIR R4 CarePlan resource.",
+                    CarePlanExample);
+                break;
+        }
+    }
+
+    private static void SetGoalOperation(
+        OpenApiOperation operation,
+        OperationFilterContext context,
+        string actionName)
+    {
+        switch (actionName)
+        {
+            case nameof(GoalController.GetById):
+                operation.Summary = "Read a Goal";
+                operation.Description = "Returns a Goal by its FHIR logical ID.";
+                break;
+            case nameof(GoalController.Search):
+                operation.Summary = "Search Goals";
+                operation.Description =
+                    "Search Goals by patient, subject, lifecycle status, achievement status, category, " +
+                    "target date and/or start date. Filters combine with AND.";
+                SetParameterDescription(operation, "patient", "Patient reference, for example Patient/patient-001.");
+                SetParameterDescription(operation, "subject", "Patient, Group, or Organization subject reference.");
+                SetParameterDescription(operation, "lifecycle-status", "Goal lifecycle-status token.");
+                SetParameterDescription(operation, "achievement-status", "Goal achievement-status token.");
+                SetParameterDescription(operation, "category", "Goal category token.");
+                SetParameterDescription(operation, "target-date", "FHIR date search for target dueDate values; supports eq, ne, gt, ge, lt, le, sa and eb.");
+                SetParameterDescription(operation, "start-date", "FHIR date search for Goal.start; supports eq, ne, gt, ge, lt, le, sa and eb.");
+                SetSearchExample(operation, GoalSearchExample);
+                break;
+            case nameof(GoalController.Create):
+                operation.Summary = "Create a Goal";
+                operation.Description = "Creates a Goal from a FHIR R4 JSON resource.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(Goal),
+                    "FHIR R4 Goal resource.",
+                    GoalExample);
+                break;
+            case nameof(GoalController.Update):
+                operation.Summary = "Update a Goal";
+                operation.Description = "Updates a Goal; its ID must match the URL ID.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(Goal),
+                    "FHIR R4 Goal resource.",
+                    GoalExample);
+                break;
+        }
+    }
+
+    private static void SetCareTeamOperation(
+        OpenApiOperation operation,
+        OperationFilterContext context,
+        string actionName)
+    {
+        switch (actionName)
+        {
+            case nameof(CareTeamController.GetById):
+                operation.Summary = "Read a CareTeam";
+                operation.Description = "Returns a CareTeam by its FHIR logical ID.";
+                break;
+            case nameof(CareTeamController.Search):
+                operation.Summary = "Search CareTeams";
+                operation.Description =
+                    "Search CareTeams by patient, subject, encounter, status, category, participant, date " +
+                    "and/or identifier. Filters combine with AND.";
+                SetParameterDescription(operation, "patient", "Patient reference, for example Patient/patient-001.");
+                SetParameterDescription(operation, "subject", "Patient or Group subject reference.");
+                SetParameterDescription(operation, "encounter", "Encounter reference.");
+                SetParameterDescription(operation, "status", "CareTeam care-team-status token.");
+                SetParameterDescription(operation, "category", "CareTeam category token.");
+                SetParameterDescription(operation, "participant", "Reference to a permitted CareTeam participant.");
+                SetParameterDescription(operation, "date", "FHIR date search against CareTeam.period; supports eq, ne, gt, ge, lt, le, sa and eb.");
+                SetParameterDescription(operation, "identifier", "CareTeam identifier token; supports value or system|value.");
+                SetSearchExample(operation, CareTeamSearchExample);
+                break;
+            case nameof(CareTeamController.Create):
+                operation.Summary = "Create a CareTeam";
+                operation.Description = "Creates a CareTeam from a FHIR R4 JSON resource.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(CareTeam),
+                    "FHIR R4 CareTeam resource.",
+                    CareTeamExample);
+                break;
+            case nameof(CareTeamController.Update):
+                operation.Summary = "Update a CareTeam";
+                operation.Description = "Updates a CareTeam; its ID must match the URL ID.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(CareTeam),
+                    "FHIR R4 CareTeam resource.",
+                    CareTeamExample);
                 break;
         }
     }
@@ -2079,6 +2241,203 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
     private static JsonNode SpecimenSearchExample()
     {
         return SearchBundleExample(SpecimenExample());
+    }
+
+    private static JsonNode CarePlanExample()
+    {
+        return JsonNode.Parse(
+            """
+            {
+              "resourceType": "CarePlan",
+              "id": "careplan-001",
+              "status": "active",
+              "intent": "plan",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://snomed.info/sct",
+                      "code": "734163000",
+                      "display": "Care plan"
+                    }
+                  ],
+                  "text": "Disease management"
+                }
+              ],
+              "title": "Diabetes management care plan",
+              "description": "Fictional care plan for ongoing diabetes management.",
+              "subject": {
+                "reference": "Patient/patient-001"
+              },
+              "encounter": {
+                "reference": "Encounter/encounter-001"
+              },
+              "period": {
+                "start": "2025-01-01",
+                "end": "2025-06-30"
+              },
+              "goal": [
+                {
+                  "reference": "Goal/goal-001"
+                }
+              ],
+              "activity": [
+                {
+                  "detail": {
+                    "code": {
+                      "coding": [
+                        {
+                          "system": "http://snomed.info/sct",
+                          "code": "73211009",
+                          "display": "Diabetes mellitus"
+                        }
+                      ]
+                    },
+                    "scheduledPeriod": {
+                      "start": "2025-01-01",
+                      "end": "2025-06-30"
+                    },
+                    "performer": [
+                      {
+                        "reference": "Practitioner/practitioner-001"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+            """)!;
+    }
+
+    private static JsonNode CarePlanSearchExample()
+    {
+        return SearchBundleExample(CarePlanExample());
+    }
+
+    private static JsonNode GoalExample()
+    {
+        return JsonNode.Parse(
+            """
+            {
+              "resourceType": "Goal",
+              "id": "goal-001",
+              "lifecycleStatus": "active",
+              "achievementStatus": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/goal-achievement",
+                    "code": "in-progress",
+                    "display": "In Progress"
+                  }
+                ]
+              },
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/goal-category",
+                      "code": "dietary",
+                      "display": "Dietary"
+                    }
+                  ]
+                }
+              ],
+              "description": {
+                "text": "Improve weight management through an individualized nutrition plan."
+              },
+              "subject": {
+                "reference": "Patient/patient-001"
+              },
+              "startDate": "2025-01-01",
+              "target": [
+                {
+                  "measure": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "29463-7",
+                        "display": "Body weight"
+                      }
+                    ]
+                  },
+                  "detailQuantity": {
+                    "value": 75,
+                    "unit": "kg",
+                    "system": "http://unitsofmeasure.org",
+                    "code": "kg"
+                  },
+                  "dueDate": "2025-06-30"
+                }
+              ]
+            }
+            """)!;
+    }
+
+    private static JsonNode GoalSearchExample()
+    {
+        return SearchBundleExample(GoalExample());
+    }
+
+    private static JsonNode CareTeamExample()
+    {
+        return JsonNode.Parse(
+            """
+            {
+              "resourceType": "CareTeam",
+              "id": "careteam-001",
+              "identifier": [
+                {
+                  "system": "https://aroconnex.tech/care-team-id",
+                  "value": "careteam-001"
+                }
+              ],
+              "status": "active",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://loinc.org",
+                      "code": "LA27976-2",
+                      "display": "Encounter-focused care team"
+                    }
+                  ]
+                }
+              ],
+              "name": "Northstar primary care team",
+              "subject": {
+                "reference": "Patient/patient-001"
+              },
+              "encounter": {
+                "reference": "Encounter/encounter-001"
+              },
+              "period": {
+                "start": "2025-01-01",
+                "end": "2025-06-30"
+              },
+              "participant": [
+                {
+                  "role": [
+                    {
+                      "text": "Care coordinator"
+                    }
+                  ],
+                  "member": {
+                    "reference": "Practitioner/practitioner-001"
+                  }
+                },
+                {
+                  "member": {
+                    "reference": "Organization/organization-001"
+                  }
+                }
+              ]
+            }
+            """)!;
+    }
+
+    private static JsonNode CareTeamSearchExample()
+    {
+        return SearchBundleExample(CareTeamExample());
     }
 
     private static JsonNode SearchBundleExample(JsonNode resource)

@@ -1362,6 +1362,273 @@ public class FhirMetadataController : ControllerBase
                                     Documentation = "Search by laboratory accession identifier."
                                 }
                             ]
+                        },
+                        new CapabilityStatement.ResourceComponent
+                        {
+                            Type = ResourceType.CarePlan.ToString(),
+                            Interaction =
+                            [
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Read
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.SearchType
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Create
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Update
+                                }
+                            ],
+                            SearchParam =
+                            [
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "patient",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-patient",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Patient subject reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "subject",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/CarePlan-subject",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Patient or Group subject reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "encounter",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/CarePlan-encounter",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Encounter reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "status",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/CarePlan-status",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by CarePlan status."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "intent",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/CarePlan-intent",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by CarePlan intent."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "category",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/CarePlan-category",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by CarePlan category."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "date",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-date",
+                                    Type = SearchParamType.Date,
+                                    Documentation = "Search by the CarePlan period."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "goal",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/CarePlan-goal",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Goal reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "activity-code",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/CarePlan-activity-code",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by inline activity code."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "activity-date",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/CarePlan-activity-date",
+                                    Type = SearchParamType.Date,
+                                    Documentation = "Search by scheduled activity date."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "performer",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/CarePlan-performer",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by activity performer."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "part-of",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/CarePlan-part-of",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by parent CarePlan reference."
+                                }
+                            ]
+                        },
+                        new CapabilityStatement.ResourceComponent
+                        {
+                            Type = ResourceType.Goal.ToString(),
+                            Interaction =
+                            [
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Read
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.SearchType
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Create
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Update
+                                }
+                            ],
+                            SearchParam =
+                            [
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "patient",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-patient",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Patient subject reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "subject",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Goal-subject",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Patient, Group, or Organization subject reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "lifecycle-status",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Goal-lifecycle-status",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Goal lifecycle status."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "achievement-status",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Goal-achievement-status",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Goal achievement status."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "category",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Goal-category",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Goal category."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "target-date",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Goal-target-date",
+                                    Type = SearchParamType.Date,
+                                    Documentation = "Search by Goal target date."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "start-date",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Goal-start-date",
+                                    Type = SearchParamType.Date,
+                                    Documentation = "Search by Goal start date."
+                                }
+                            ]
+                        },
+                        new CapabilityStatement.ResourceComponent
+                        {
+                            Type = ResourceType.CareTeam.ToString(),
+                            Interaction =
+                            [
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Read
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.SearchType
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Create
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Update
+                                }
+                            ],
+                            SearchParam =
+                            [
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "patient",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-patient",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Patient subject reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "subject",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/CareTeam-subject",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Patient or Group subject reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "encounter",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/CareTeam-encounter",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Encounter reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "status",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/CareTeam-status",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by CareTeam status."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "category",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/CareTeam-category",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by CareTeam category."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "participant",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/CareTeam-participant",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by care team participant."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "date",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-date",
+                                    Type = SearchParamType.Date,
+                                    Documentation = "Search by the CareTeam period."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "identifier",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-identifier",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by CareTeam identifier."
+                                }
+                            ]
                         }
                     ]
                 }
