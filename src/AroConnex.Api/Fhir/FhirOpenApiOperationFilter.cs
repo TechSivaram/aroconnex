@@ -105,6 +105,14 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
         {
             SetCareTeamOperation(operation, context, actionName);
         }
+        else if (controllerType == typeof(DocumentReferenceController))
+        {
+            SetDocumentReferenceOperation(operation, context, actionName);
+        }
+        else if (controllerType == typeof(CompositionController))
+        {
+            SetCompositionOperation(operation, context, actionName);
+        }
         else if (controllerType == typeof(FhirMetadataController))
         {
             operation.Summary = "Get FHIR capability metadata";
@@ -1136,6 +1144,119 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
                     typeof(CareTeam),
                     "FHIR R4 CareTeam resource.",
                     CareTeamExample);
+                break;
+        }
+    }
+
+    private static void SetDocumentReferenceOperation(
+        OpenApiOperation operation,
+        OperationFilterContext context,
+        string actionName)
+    {
+        switch (actionName)
+        {
+            case nameof(DocumentReferenceController.GetById):
+                operation.Summary = "Read a DocumentReference";
+                operation.Description = "Returns a DocumentReference by its FHIR logical ID.";
+                break;
+            case nameof(DocumentReferenceController.Search):
+                operation.Summary = "Search DocumentReferences";
+                operation.Description =
+                    "Search DocumentReferences by identifier, patient, subject, encounter, type, category, status, " +
+                    "date, author, custodian, setting, period, facility, relatesto and/or security-label. " +
+                    "Filters combine with AND.";
+                SetParameterDescription(operation, "identifier", "FHIR token; supports value or system|value.");
+                SetParameterDescription(operation, "patient", "Patient reference, for example Patient/patient-001.");
+                SetParameterDescription(operation, "subject", "Permitted DocumentReference subject reference.");
+                SetParameterDescription(operation, "encounter", "Encounter or EpisodeOfCare reference.");
+                SetParameterDescription(operation, "type", "Document type token; supports code or system|code.");
+                SetParameterDescription(operation, "category", "Document category token.");
+                SetParameterDescription(operation, "status", "DocumentReference status token.");
+                SetParameterDescription(operation, "date", "FHIR date search; supports eq, ne, gt, ge, lt, le, sa and eb; ap is rejected.");
+                SetParameterDescription(operation, "author", "Reference to a permitted DocumentReference author.");
+                SetParameterDescription(operation, "custodian", "Organization reference.");
+                SetParameterDescription(operation, "setting", "Practice setting token.");
+                SetParameterDescription(operation, "period", "FHIR date search against DocumentReference.context.period; supports eq, ne, gt, ge, lt, le, sa and eb; ap is rejected.");
+                SetParameterDescription(operation, "facility", "Facility type token.");
+                SetParameterDescription(operation, "relatesto", "Related DocumentReference reference (exact R4 parameter spelling).");
+                SetParameterDescription(operation, "security-label", "Document security-label token.");
+                SetSearchExample(operation, DocumentReferenceSearchExample);
+                break;
+            case nameof(DocumentReferenceController.Create):
+                operation.Summary = "Create a DocumentReference";
+                operation.Description = "Creates a DocumentReference from a FHIR R4 JSON resource.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(DocumentReference),
+                    "FHIR R4 DocumentReference resource.",
+                    DocumentReferenceExample);
+                break;
+            case nameof(DocumentReferenceController.Update):
+                operation.Summary = "Update a DocumentReference";
+                operation.Description = "Updates a DocumentReference; its ID must match the URL ID.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(DocumentReference),
+                    "FHIR R4 DocumentReference resource.",
+                    DocumentReferenceExample);
+                break;
+        }
+    }
+
+    private static void SetCompositionOperation(
+        OpenApiOperation operation,
+        OperationFilterContext context,
+        string actionName)
+    {
+        switch (actionName)
+        {
+            case nameof(CompositionController.GetById):
+                operation.Summary = "Read a Composition";
+                operation.Description = "Returns a Composition by its FHIR logical ID.";
+                break;
+            case nameof(CompositionController.Search):
+                operation.Summary = "Search Compositions";
+                operation.Description =
+                    "Search Compositions by identifier, patient, subject, encounter, date, author, type, category, " +
+                    "status, title, attester, custodian, section, confidentiality and/or entry. Filters combine with AND.";
+                SetParameterDescription(operation, "identifier", "FHIR token; supports value or system|value.");
+                SetParameterDescription(operation, "patient", "Patient reference, for example Patient/patient-001.");
+                SetParameterDescription(operation, "subject", "Reference to a permitted FHIR resource subject.");
+                SetParameterDescription(operation, "encounter", "Encounter or EpisodeOfCare reference.");
+                SetParameterDescription(operation, "date", "FHIR date search; supports eq, ne, gt, ge, lt, le, sa and eb; ap is rejected.");
+                SetParameterDescription(operation, "author", "Reference to a permitted Composition author.");
+                SetParameterDescription(operation, "type", "Composition type token.");
+                SetParameterDescription(operation, "category", "Composition category token.");
+                SetParameterDescription(operation, "status", "Composition status token.");
+                SetParameterDescription(operation, "title", "Case-insensitive title prefix search.");
+                SetParameterDescription(operation, "attester", "Reference to a permitted Composition attester.");
+                SetParameterDescription(operation, "custodian", "Organization reference.");
+                SetParameterDescription(operation, "section", "Composition section code token.");
+                SetParameterDescription(operation, "confidentiality", "FHIR v3 confidentiality-classification token.");
+                SetParameterDescription(operation, "entry", "Reference to a resource in a Composition section.");
+                SetSearchExample(operation, CompositionSearchExample);
+                break;
+            case nameof(CompositionController.Create):
+                operation.Summary = "Create a Composition";
+                operation.Description = "Creates a Composition from a FHIR R4 JSON resource.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(Composition),
+                    "FHIR R4 Composition resource.",
+                    CompositionExample);
+                break;
+            case nameof(CompositionController.Update):
+                operation.Summary = "Update a Composition";
+                operation.Description = "Updates a Composition; its ID must match the URL ID.";
+                SetResourceRequestBody(
+                    operation,
+                    context,
+                    typeof(Composition),
+                    "FHIR R4 Composition resource.",
+                    CompositionExample);
                 break;
         }
     }
@@ -2438,6 +2559,198 @@ internal sealed class FhirOpenApiOperationFilter : IOperationFilter
     private static JsonNode CareTeamSearchExample()
     {
         return SearchBundleExample(CareTeamExample());
+    }
+
+    private static JsonNode DocumentReferenceExample()
+    {
+        return JsonNode.Parse(
+            """
+            {
+              "resourceType": "DocumentReference",
+              "id": "documentreference-001",
+              "masterIdentifier": {
+                "system": "https://aroconnex.tech/document-id",
+                "value": "DOC-001"
+              },
+              "status": "current",
+              "type": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "34133-9",
+                    "display": "Summary of episode note"
+                  }
+                ]
+              },
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://hl7.org/fhir/us/core/CodeSystem/us-core-documentreference-category",
+                      "code": "clinical-note",
+                      "display": "Clinical Note"
+                    }
+                  ]
+                }
+              ],
+              "subject": {
+                "reference": "Patient/patient-001"
+              },
+              "date": "2025-01-15T10:30:00Z",
+              "author": [
+                {
+                  "reference": "Practitioner/practitioner-001"
+                }
+              ],
+              "custodian": {
+                "reference": "Organization/organization-001"
+              },
+              "securityLabel": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/v3-Confidentiality",
+                      "code": "N",
+                      "display": "Normal"
+                    }
+                  ]
+                }
+              ],
+              "content": [
+                {
+                  "attachment": {
+                    "contentType": "text/plain",
+                    "data": "RmljdGlvbmFsIGNvbnN1bHRhdGlvbiBub3RlLg==",
+                    "title": "Consultation note"
+                  }
+                }
+              ],
+              "context": {
+                "encounter": [
+                  {
+                    "reference": "Encounter/encounter-001"
+                  }
+                ],
+                "period": {
+                  "start": "2025-01-01",
+                  "end": "2025-01-31"
+                },
+                "practiceSetting": {
+                  "coding": [
+                    {
+                      "system": "http://snomed.info/sct",
+                      "code": "394802001",
+                      "display": "General medicine"
+                    }
+                  ]
+                },
+                "facilityType": {
+                  "coding": [
+                    {
+                      "system": "http://snomed.info/sct",
+                      "code": "22232009",
+                      "display": "Hospital"
+                    }
+                  ]
+                }
+              }
+            }
+            """)!;
+    }
+
+    private static JsonNode DocumentReferenceSearchExample()
+    {
+        return SearchBundleExample(DocumentReferenceExample());
+    }
+
+    private static JsonNode CompositionExample()
+    {
+        return JsonNode.Parse(
+            """
+            {
+              "resourceType": "Composition",
+              "id": "composition-001",
+              "identifier": {
+                "system": "https://aroconnex.tech/composition-id",
+                "value": "COMP-001"
+              },
+              "status": "final",
+              "type": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "34133-9",
+                    "display": "Summary of episode note"
+                  }
+                ]
+              },
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://loinc.org",
+                      "code": "34133-9",
+                      "display": "Summarization of episode note"
+                    }
+                  ]
+                }
+              ],
+              "subject": {
+                "reference": "Patient/patient-001"
+              },
+              "encounter": {
+                "reference": "Encounter/encounter-001"
+              },
+              "date": "2025-01-15T10:30:00Z",
+              "author": [
+                {
+                  "reference": "Practitioner/practitioner-001"
+                }
+              ],
+              "title": "Summary of episode note",
+              "attester": [
+                {
+                  "mode": "professional",
+                  "time": "2025-01-15T10:30:00Z",
+                  "party": {
+                    "reference": "Practitioner/practitioner-001"
+                  }
+                }
+              ],
+              "custodian": {
+                "reference": "Organization/organization-001"
+              },
+              "confidentiality": "N",
+              "section": [
+                {
+                  "title": "Allergies and adverse reactions",
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "48765-2",
+                        "display": "Allergies and adverse reactions"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "status": "generated",
+                    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Fictional allergy section.</div>"
+                  },
+                  "entry": [
+                    {
+                      "reference": "Condition/condition-001"
+                    }
+                  ]
+                }
+              ]
+            }
+            """)!;
+    }
+
+    private static JsonNode CompositionSearchExample()
+    {
+        return SearchBundleExample(CompositionExample());
     }
 
     private static JsonNode SearchBundleExample(JsonNode resource)

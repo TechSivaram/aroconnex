@@ -33,6 +33,8 @@ public static class DependencyInjection
         services.AddScoped<CarePlanService>();
         services.AddScoped<GoalService>();
         services.AddScoped<CareTeamService>();
+        services.AddScoped<DocumentReferenceService>();
+        services.AddScoped<CompositionService>();
 
         return services;
     }

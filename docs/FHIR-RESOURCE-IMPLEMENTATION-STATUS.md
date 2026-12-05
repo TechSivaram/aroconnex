@@ -30,11 +30,14 @@ parameters. CRUD support does not imply complete FHIR R4 conformance.
 | CarePlan | Yes | Yes | Yes | Yes | `patient` (reference), `subject` (reference), `encounter` (reference), `status` (token), `intent` (token), `category` (token), `date` (date), `goal` (reference), `activity-code` (token), `activity-date` (date), `performer` (reference), `part-of` (reference) | Mock | Yes | Yes | No automated test project; runtime smoke-tested for this batch | `date` matches period; `activity-date` matches scheduled dateTime/Period and Timing.event only; prefix `ap` is unsupported. `period` is not an R4 search parameter. |
 | Goal | Yes | Yes | Yes | Yes | `patient` (reference), `subject` (reference), `lifecycle-status` (token), `achievement-status` (token), `category` (token), `target-date` (date), `start-date` (date) | Mock | Yes | Yes | No automated test project; runtime smoke-tested for this batch | `target-date` matches dueDate, not dueDuration; prefix `ap` is unsupported. `description` and `status-date` are not R4 search parameters. |
 | CareTeam | Yes | Yes | Yes | Yes | `patient` (reference), `subject` (reference), `encounter` (reference), `status` (token), `category` (token), `participant` (reference), `date` (date), `identifier` (token) | Mock | Yes | Yes | No automated test project; runtime smoke-tested for this batch | `date` matches CareTeam.period; `name` is not an R4 search parameter; prefix `ap` is unsupported. |
+| DocumentReference | Yes | Yes | Yes | Yes | `identifier` (token), `patient` (reference), `subject` (reference), `encounter` (reference), `type` (token), `category` (token), `status` (token), `date` (date), `author` (reference), `custodian` (reference), `setting` (token), `period` (date), `facility` (token), `relatesto` (reference), `security-label` (token) | Mock | Yes | Yes | No automated test project; runtime smoke-tested for this batch | `relatesto` is the exact R4 parameter spelling. `date` matches DocumentReference.date; `period` matches context.period; date prefix `ap` and other unsupported search features are rejected. |
+| Composition | Yes | Yes | Yes | Yes | `identifier` (token), `patient` (reference), `subject` (reference), `encounter` (reference), `date` (date), `author` (reference), `type` (token), `category` (token), `status` (token), `title` (string), `attester` (reference), `custodian` (reference), `section` (token), `confidentiality` (token), `entry` (reference) | Mock | Yes | Yes | No automated test project; runtime smoke-tested for this batch | `title` uses case-insensitive prefix matching; `date` matches Composition.date; date prefix `ap` and other unsupported search features are rejected. |
 
 ## Batch status
 
 - Batch 4 — Procedures and diagnostics: Complete.
 - Batch 5 — Care management: Complete.
+- Batch 6 — Clinical documents: Complete.
 
 ## Planned resources
 
@@ -44,8 +47,6 @@ remain pending.
 
 | Batch | Resource | Read | Search | Create | Update | Supported search parameters | Adapter | CapabilityStatement | Swagger | Automated test coverage | Known limitations |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 6 - Clinical documents | DocumentReference | No | No | No | No | Not scoped | No | No | No | None | Not started. |
-| 6 - Clinical documents | Composition | No | No | No | No | Not scoped | No | No | No | None | Not started. |
 | 7 - Insurance and financial | Coverage | No | No | No | No | Not scoped | No | No | No | None | Not started. |
 | 7 - Insurance and financial | Claim | No | No | No | No | Not scoped | No | No | No | None | Not started. |
 | 7 - Insurance and financial | ExplanationOfBenefit | No | No | No | No | Not scoped | No | No | No | None | Not started. |
@@ -56,9 +57,9 @@ remain pending.
   stops.
 - The REST adapter currently contains no concrete resource adapters. Resource
   operations are available through the Mock provider only.
-- Batch 1 through Batch 5 search accept one value per parameter. Comma-separated OR lists,
+- Batch 1 through Batch 6 search accept one value per parameter. Comma-separated OR lists,
   search modifiers, chained searches, `_include`, `_revinclude`, sorting, and
-  paging are not implemented. Batch 1 through Batch 5 controllers return an
+  paging are not implemented. Batch 1 through Batch 6 controllers return an
   OperationOutcome for unknown query parameters and unsupported comma-separated values.
 - Batch 2 date searches support `eq`, `ne`, `gt`, `ge`, `lt`, `le`, `sa`, and
   `eb`; approximate (`ap`) searches are rejected. Observation date matching
@@ -82,13 +83,17 @@ remain pending.
   values (not Timing bounds);
   Goal `start-date` matches the date-valued start and `target-date` matches
   target dueDate values; CareTeam `date` matches its period.
+- Batch 6 date searches support `eq`, `ne`, `gt`, `ge`, `lt`, `le`, `sa`, and
+  `eb`; approximate (`ap`) searches are rejected. DocumentReference `date`
+  matches its date and `period` matches context.period; Composition `date`
+  matches its date. Composition `title` uses case-insensitive prefix matching.
 - Batch 3 code and reference searches distinguish inline medication CodeableConcepts
   from Medication references: the R4 `code` parameter searches CodeableConcepts,
   while `medication` searches Medication references. Medication ingredient
   searches similarly separate Reference-valued `ingredient` from token-valued
   `ingredient-code`.
-- String searches in the current Mock implementations use
-  case-insensitive substring matching.
+- Existing Mock name searches use case-insensitive substring matching;
+  `Composition.title` uses the FHIR string-search prefix behavior.
 - Search results and CRUD operations do not perform terminology validation or
   cross-resource reference validation.
 - This repository has no automated test project. The reported verification

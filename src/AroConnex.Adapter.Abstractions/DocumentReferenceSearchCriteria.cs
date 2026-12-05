@@ -1,0 +1,25 @@
+namespace AroConnex.Adapter.Abstractions;
+
+public sealed record DocumentReferenceSearchCriteria(
+    string? IdentifierSystem = null,
+    string? IdentifierValue = null,
+    string? PatientReference = null,
+    string? SubjectReference = null,
+    string? EncounterReference = null,
+    string? TypeSystem = null,
+    string? TypeCode = null,
+    string? CategorySystem = null,
+    string? CategoryCode = null,
+    string? StatusSystem = null,
+    string? StatusCode = null,
+    DateSearchCriteria? Date = null,
+    string? AuthorReference = null,
+    string? CustodianReference = null,
+    string? SettingSystem = null,
+    string? SettingCode = null,
+    DateSearchCriteria? Period = null,
+    string? FacilitySystem = null,
+    string? FacilityCode = null,
+    string? RelatesToReference = null,
+    string? SecurityLabelSystem = null,
+    string? SecurityLabelCode = null);

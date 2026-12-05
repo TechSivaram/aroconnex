@@ -1629,6 +1629,268 @@ public class FhirMetadataController : ControllerBase
                                     Documentation = "Search by CareTeam identifier."
                                 }
                             ]
+                        },
+                        new CapabilityStatement.ResourceComponent
+                        {
+                            Type = ResourceType.DocumentReference.ToString(),
+                            Interaction =
+                            [
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Read
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.SearchType
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Create
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Update
+                                }
+                            ],
+                            SearchParam =
+                            [
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "identifier",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-identifier",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by DocumentReference identifier."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "patient",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-patient",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Patient subject reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "subject",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/DocumentReference-subject",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by permitted DocumentReference subject."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "encounter",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-encounter",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Encounter or EpisodeOfCare context."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "type",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-type",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by document type."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "category",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/DocumentReference-category",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by document category."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "status",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/DocumentReference-status",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by DocumentReference status."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "date",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/DocumentReference-date",
+                                    Type = SearchParamType.Date,
+                                    Documentation = "Search by document reference date."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "author",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/DocumentReference-author",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by permitted document author."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "custodian",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/DocumentReference-custodian",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Organization custodian."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "setting",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/DocumentReference-setting",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by practice setting."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "period",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/DocumentReference-period",
+                                    Type = SearchParamType.Date,
+                                    Documentation = "Search by document context period."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "facility",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/DocumentReference-facility",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by facility type."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "relatesto",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/DocumentReference-relatesto",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by related DocumentReference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "security-label",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/DocumentReference-security-label",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by document security label."
+                                }
+                            ]
+                        },
+                        new CapabilityStatement.ResourceComponent
+                        {
+                            Type = ResourceType.Composition.ToString(),
+                            Interaction =
+                            [
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Read
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.SearchType
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Create
+                                },
+                                new CapabilityStatement.ResourceInteractionComponent
+                                {
+                                    Code = CapabilityStatement.TypeRestfulInteraction.Update
+                                }
+                            ],
+                            SearchParam =
+                            [
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "identifier",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-identifier",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Composition identifier."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "patient",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-patient",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Patient subject reference."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "subject",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Composition-subject",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Composition subject."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "encounter",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-encounter",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Encounter or EpisodeOfCare."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "date",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-date",
+                                    Type = SearchParamType.Date,
+                                    Documentation = "Search by Composition date."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "author",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Composition-author",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by permitted Composition author."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "type",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/clinical-type",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Composition type."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "category",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Composition-category",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Composition category."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "status",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Composition-status",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Composition status."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "title",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Composition-title",
+                                    Type = SearchParamType.String,
+                                    Documentation = "Search by Composition title prefix."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "attester",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Composition-attester",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by permitted Composition attester."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "custodian",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Composition-custodian",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by Organization custodian."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "section",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Composition-section",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by section code."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "confidentiality",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Composition-confidentiality",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by confidentiality classification."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "entry",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Composition-entry",
+                                    Type = SearchParamType.Reference,
+                                    Documentation = "Search by section entry resource."
+                                }
+                            ]
                         }
                     ]
                 }
