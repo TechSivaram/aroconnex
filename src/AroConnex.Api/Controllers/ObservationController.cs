@@ -52,7 +52,7 @@ public class ObservationController : ControllerBase
                 "Observation not found.",
                 StatusCodes.Status404NotFound);
 
-        return FhirHttpResponses.Resource(observation);
+        return FhirHttpResponses.Resource(observation, request: Request);
     }
 
     [HttpGet]
@@ -141,7 +141,7 @@ public class ObservationController : ControllerBase
             });
         }
 
-        return FhirHttpResponses.Resource(bundle);
+        return FhirHttpResponses.Resource(bundle, request: Request);
     }
 
     [HttpPost]
@@ -165,7 +165,7 @@ public class ObservationController : ControllerBase
 
         var created = await _observationService.CreateAsync(observation, cancellationToken);
         Response.Headers.Location = $"{Request.Scheme}://{Request.Host}/Observation/{created.Id}";
-        return FhirHttpResponses.Resource(created, StatusCodes.Status201Created);
+        return FhirHttpResponses.Resource(created, StatusCodes.Status201Created, Request);
     }
 
     [HttpPut("{id}")]
@@ -202,12 +202,12 @@ public class ObservationController : ControllerBase
                 "Observation not found.",
                 StatusCodes.Status404NotFound);
 
-        return FhirHttpResponses.Resource(updated);
+        return FhirHttpResponses.Resource(updated, request: Request);
     }
 
     private bool HasOnlySupportedParameters()
     {
-        return Request.Query.Keys.All(SupportedSearchParameters.Contains);
+        return FhirHttpResponses.HasOnlySupportedSearchParameters(Request, SupportedSearchParameters);
     }
 
     private bool HasValidQueryValue(string name, string? value)

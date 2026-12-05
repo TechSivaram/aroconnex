@@ -1,4 +1,7 @@
 using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
+using Microsoft.AspNetCore.WebUtilities;
 using Hl7.Fhir.Model;
 using Hl7.Fhir.Serialization;
 using Microsoft.AspNetCore.Mvc;
@@ -9,10 +12,139 @@ internal static class FhirHttpResponses
 {
     private const string FhirJsonContentType = "application/fhir+json; charset=utf-8";
 
-    public static ContentResult Resource(Resource resource, int statusCode = StatusCodes.Status200OK)
+    public static IActionResult Resource(
+        Resource resource,
+        int statusCode = StatusCodes.Status200OK,
+        HttpRequest? request = null)
     {
+        if (resource is Bundle { Type: Bundle.BundleType.Searchset } bundle && request is not null)
+        {
+            var pagingError = ApplySearchPaging(bundle, request);
+            if (pagingError is not null)
+                return Outcome(OperationOutcome.IssueType.Invalid, pagingError, StatusCodes.Status400BadRequest);
+        }
+
         var json = new FhirJsonSerializer().SerializeToString(resource);
+        var response = request?.HttpContext.Response;
+        var etag = $"\"{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(json))).ToLowerInvariant()}\"";
+
+        if (response is not null)
+        {
+            response.Headers.ETag = etag;
+            // Read the FHIR instant from the serialized representation so that
+            // culture-sensitive formatting of Firely's Instant.ToString() cannot
+            // change the date or time used for the HTTP Last-Modified header.
+            DateTimeOffset? lastUpdated = null;
+            using (var document = System.Text.Json.JsonDocument.Parse(json))
+            {
+                if (document.RootElement.TryGetProperty("meta", out var metaElement) &&
+                    metaElement.TryGetProperty("lastUpdated", out var lastUpdatedElement) &&
+                    lastUpdatedElement.ValueKind == System.Text.Json.JsonValueKind.String &&
+                    DateTimeOffset.TryParse(
+                        lastUpdatedElement.GetString(),
+                        CultureInfo.InvariantCulture,
+                        DateTimeStyles.RoundtripKind,
+                        out var parsedLastUpdated))
+                {
+                    lastUpdated = parsedLastUpdated;
+                    response.Headers.LastModified = parsedLastUpdated
+                        .ToUniversalTime()
+                        .ToString("R", CultureInfo.InvariantCulture);
+                }
+            }
+
+            if (statusCode == StatusCodes.Status200OK &&
+                request!.Headers["If-None-Match"].Any(value =>
+                    value == "*" || string.Equals(value, etag, StringComparison.Ordinal)))
+            {
+                return new StatusCodeResult(StatusCodes.Status304NotModified);
+            }
+
+            if (statusCode == StatusCodes.Status200OK &&
+                !request!.Headers.ContainsKey("If-None-Match") &&
+                response.Headers.ContainsKey("Last-Modified") &&
+                DateTimeOffset.TryParse(request.Headers["If-Modified-Since"].ToString(), out var ifModifiedSince) &&
+                lastUpdated.HasValue && lastUpdated.Value <= ifModifiedSince.AddSeconds(1))
+            {
+                return new StatusCodeResult(StatusCodes.Status304NotModified);
+            }
+        }
+
         return Json(json, statusCode);
+    }
+
+    public static bool HasOnlySupportedSearchParameters(HttpRequest request, IEnumerable<string> supported)
+    {
+        var allowed = new HashSet<string>(supported, StringComparer.OrdinalIgnoreCase)
+        {
+            "_count", "_page", "_format"
+        };
+        return request.Query.Keys.All(allowed.Contains);
+    }
+
+    private static string? ApplySearchPaging(Bundle bundle, HttpRequest request)
+    {
+        const int defaultCount = 20;
+        const int maximumCount = 100;
+
+        var countText = request.Query["_count"].FirstOrDefault();
+        var count = defaultCount;
+        if (countText is not null && (!int.TryParse(countText, NumberStyles.None,
+                CultureInfo.InvariantCulture, out count) || count < 1 || count > maximumCount))
+            return $"_count must be an integer between 1 and {maximumCount}.";
+        if (request.Query["_count"].Count > 1)
+            return "_count must be provided once.";
+
+        var pageToken = request.Query["_page"].FirstOrDefault();
+        var offset = 0;
+        if (pageToken is not null)
+        {
+            try
+            {
+                var bytes = WebEncoders.Base64UrlDecode(pageToken);
+                if (bytes.Length != sizeof(int)) return "The _page token is invalid.";
+                offset = BitConverter.ToInt32(bytes);
+                if (offset < 0 || offset % count != 0) return "The _page token is invalid.";
+            }
+            catch (FormatException) { return "The _page token is invalid."; }
+        }
+        if (request.Query["_page"].Count > 1)
+            return "_page must be provided once.";
+
+        var total = bundle.Total ?? bundle.Entry.Count;
+        var entries = bundle.Entry.ToList();
+        bundle.Entry.Clear();
+        bundle.Entry.AddRange(entries.Skip(offset).Take(count));
+
+        var baseQuery = request.Query.ToDictionary(pair => pair.Key, pair => pair.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+        baseQuery.Remove("_page");
+        baseQuery["_count"] = count.ToString(CultureInfo.InvariantCulture);
+
+        string BuildUrl(int pageOffset)
+        {
+            var query = baseQuery.ToDictionary(
+                pair => pair.Key,
+                pair => (string?)pair.Value,
+                StringComparer.OrdinalIgnoreCase);
+            if (pageOffset > 0)
+                query["_page"] = WebEncoders.Base64UrlEncode(BitConverter.GetBytes(pageOffset));
+            var queryString = QueryString.Create(query);
+            return $"{request.Scheme}://{request.Host}{request.PathBase}{request.Path}{queryString}";
+        }
+
+        bundle.Link.RemoveAll(link => link.Relation is "self" or "first" or "previous" or "next" or "last");
+        bundle.Link.Add(new Bundle.LinkComponent { Relation = "self", Url = BuildUrl(offset) });
+        bundle.Link.Add(new Bundle.LinkComponent { Relation = "first", Url = BuildUrl(0) });
+        if (offset > 0)
+            bundle.Link.Add(new Bundle.LinkComponent { Relation = "previous", Url = BuildUrl(Math.Max(0, offset - count)) });
+        if (offset + count < total)
+            bundle.Link.Add(new Bundle.LinkComponent { Relation = "next", Url = BuildUrl(offset + count) });
+        if (total > 0)
+        {
+            var lastOffset = ((total - 1) / count) * count;
+            bundle.Link.Add(new Bundle.LinkComponent { Relation = "last", Url = BuildUrl(lastOffset) });
+        }
+        return null;
     }
 
     public static ContentResult Outcome(
@@ -34,6 +166,16 @@ internal static class FhirHttpResponses
 
     public static bool AcceptsFhirJson(HttpRequest request)
     {
+        if (request.Query["_format"].Count > 1)
+            return false;
+        var format = request.Query["_format"].FirstOrDefault();
+        if (!string.IsNullOrWhiteSpace(format) &&
+            !format.Equals("application/fhir+json", StringComparison.OrdinalIgnoreCase) &&
+            !format.Equals("application/json", StringComparison.OrdinalIgnoreCase) &&
+            !format.Equals("json", StringComparison.OrdinalIgnoreCase) &&
+            !format.Equals("application/fhir+json; charset=utf-8", StringComparison.OrdinalIgnoreCase))
+            return false;
+
         var acceptValues = request.Headers["Accept"];
         if (acceptValues.Count == 0)
             return true;

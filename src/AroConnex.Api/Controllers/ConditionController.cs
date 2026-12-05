@@ -52,7 +52,7 @@ public class ConditionController : ControllerBase
                 "Condition not found.",
                 StatusCodes.Status404NotFound);
 
-        return FhirHttpResponses.Resource(condition);
+        return FhirHttpResponses.Resource(condition, request: Request);
     }
 
     [HttpGet]
@@ -148,7 +148,7 @@ public class ConditionController : ControllerBase
             });
         }
 
-        return FhirHttpResponses.Resource(bundle);
+        return FhirHttpResponses.Resource(bundle, request: Request);
     }
 
     [HttpPost]
@@ -172,7 +172,7 @@ public class ConditionController : ControllerBase
 
         var created = await _conditionService.CreateAsync(condition, cancellationToken);
         Response.Headers.Location = $"{Request.Scheme}://{Request.Host}/Condition/{created.Id}";
-        return FhirHttpResponses.Resource(created, StatusCodes.Status201Created);
+        return FhirHttpResponses.Resource(created, StatusCodes.Status201Created, Request);
     }
 
     [HttpPut("{id}")]
@@ -209,12 +209,12 @@ public class ConditionController : ControllerBase
                 "Condition not found.",
                 StatusCodes.Status404NotFound);
 
-        return FhirHttpResponses.Resource(updated);
+        return FhirHttpResponses.Resource(updated, request: Request);
     }
 
     private bool HasOnlySupportedParameters()
     {
-        return Request.Query.Keys.All(SupportedSearchParameters.Contains);
+        return FhirHttpResponses.HasOnlySupportedSearchParameters(Request, SupportedSearchParameters);
     }
 
     private bool HasValidQueryValue(string name, string? value)

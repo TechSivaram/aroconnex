@@ -51,7 +51,7 @@ public class OrganizationController : ControllerBase
                 "Organization not found.",
                 StatusCodes.Status404NotFound);
 
-        return FhirHttpResponses.Resource(organization);
+        return FhirHttpResponses.Resource(organization, request: Request);
     }
 
     [HttpGet]
@@ -71,6 +71,13 @@ public class OrganizationController : ControllerBase
                 OperationOutcome.IssueType.NotSupported,
                 "The requested response format is not supported.",
                 StatusCodes.Status406NotAcceptable);
+
+        if (!FhirHttpResponses.HasOnlySupportedSearchParameters(
+                Request, new[] { "identifier", "name", "type", "active" }))
+            return FhirHttpResponses.Outcome(
+                OperationOutcome.IssueType.NotSupported,
+                "One or more search parameters are not supported for this resource.",
+                StatusCodes.Status400BadRequest);
 
         if (!HasValidQueryValue("identifier", identifier) ||
             !HasValidQueryValue("name", name) ||
@@ -132,7 +139,7 @@ public class OrganizationController : ControllerBase
             });
         }
 
-        return FhirHttpResponses.Resource(bundle);
+        return FhirHttpResponses.Resource(bundle, request: Request);
     }
 
     [HttpPost]
@@ -164,7 +171,7 @@ public class OrganizationController : ControllerBase
         Response.Headers.Location =
             $"{Request.Scheme}://{Request.Host}/Organization/{created.Id}";
 
-        return FhirHttpResponses.Resource(created, StatusCodes.Status201Created);
+        return FhirHttpResponses.Resource(created, StatusCodes.Status201Created, Request);
     }
 
     [HttpPut("{id}")]
@@ -214,7 +221,7 @@ public class OrganizationController : ControllerBase
                 "Organization not found.",
                 StatusCodes.Status404NotFound);
 
-        return FhirHttpResponses.Resource(updated);
+        return FhirHttpResponses.Resource(updated, request: Request);
     }
 
     private bool HasValidQueryValue(string parameterName, string? value)

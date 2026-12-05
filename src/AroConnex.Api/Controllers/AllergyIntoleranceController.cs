@@ -55,7 +55,7 @@ public class AllergyIntoleranceController : ControllerBase
                 "AllergyIntolerance not found.",
                 StatusCodes.Status404NotFound);
 
-        return FhirHttpResponses.Resource(allergy);
+        return FhirHttpResponses.Resource(allergy, request: Request);
     }
 
     [HttpGet]
@@ -164,7 +164,7 @@ public class AllergyIntoleranceController : ControllerBase
             });
         }
 
-        return FhirHttpResponses.Resource(bundle);
+        return FhirHttpResponses.Resource(bundle, request: Request);
     }
 
     [HttpPost]
@@ -189,7 +189,7 @@ public class AllergyIntoleranceController : ControllerBase
         var created = await _allergyIntoleranceService.CreateAsync(allergy, cancellationToken);
         Response.Headers.Location =
             $"{Request.Scheme}://{Request.Host}/AllergyIntolerance/{created.Id}";
-        return FhirHttpResponses.Resource(created, StatusCodes.Status201Created);
+        return FhirHttpResponses.Resource(created, StatusCodes.Status201Created, Request);
     }
 
     [HttpPut("{id}")]
@@ -226,12 +226,12 @@ public class AllergyIntoleranceController : ControllerBase
                 "AllergyIntolerance not found.",
                 StatusCodes.Status404NotFound);
 
-        return FhirHttpResponses.Resource(updated);
+        return FhirHttpResponses.Resource(updated, request: Request);
     }
 
     private bool HasOnlySupportedParameters()
     {
-        return Request.Query.Keys.All(SupportedSearchParameters.Contains);
+        return FhirHttpResponses.HasOnlySupportedSearchParameters(Request, SupportedSearchParameters);
     }
 
     private bool HasValidQueryValue(string name, string? value)

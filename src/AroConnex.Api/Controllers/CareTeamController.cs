@@ -40,7 +40,7 @@ public class CareTeamController(CareTeamService service) : ControllerBase
                 OperationOutcome.IssueType.NotFound,
                 "CareTeam not found.",
                 StatusCodes.Status404NotFound);
-        return FhirHttpResponses.Resource(careTeam);
+        return FhirHttpResponses.Resource(careTeam, request: Request);
     }
 
     [HttpGet]
@@ -144,7 +144,7 @@ public class CareTeamController(CareTeamService service) : ControllerBase
             });
         }
 
-        return FhirHttpResponses.Resource(bundle);
+        return FhirHttpResponses.Resource(bundle, request: Request);
     }
 
     [HttpPost]
@@ -168,7 +168,7 @@ public class CareTeamController(CareTeamService service) : ControllerBase
 
         var created = await service.CreateAsync(careTeam, cancellationToken);
         Response.Headers.Location = $"{Request.Scheme}://{Request.Host}/CareTeam/{created.Id}";
-        return FhirHttpResponses.Resource(created, StatusCodes.Status201Created);
+        return FhirHttpResponses.Resource(created, StatusCodes.Status201Created, Request);
     }
 
     [HttpPut("{id}")]
@@ -204,11 +204,11 @@ public class CareTeamController(CareTeamService service) : ControllerBase
                 OperationOutcome.IssueType.NotFound,
                 "CareTeam not found.",
                 StatusCodes.Status404NotFound);
-        return FhirHttpResponses.Resource(updated);
+        return FhirHttpResponses.Resource(updated, request: Request);
     }
 
     private bool HasOnlySupportedParameters() =>
-        Request.Query.Keys.All(SupportedSearchParameters.Contains);
+        FhirHttpResponses.HasOnlySupportedSearchParameters(Request, SupportedSearchParameters);
 
     private bool HasValidQueryValue(string name, string? value) =>
         FhirSearchParameterParsing.HasValidQueryValue(Request.Query, name, value);

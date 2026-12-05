@@ -57,7 +57,7 @@ public class LocationController : ControllerBase
                 "Location not found.",
                 StatusCodes.Status404NotFound);
 
-        return FhirHttpResponses.Resource(location);
+        return FhirHttpResponses.Resource(location, request: Request);
     }
 
     [HttpGet]
@@ -146,7 +146,7 @@ public class LocationController : ControllerBase
             });
         }
 
-        return FhirHttpResponses.Resource(bundle);
+        return FhirHttpResponses.Resource(bundle, request: Request);
     }
 
     [HttpPost]
@@ -173,7 +173,7 @@ public class LocationController : ControllerBase
         Response.Headers.Location =
             $"{Request.Scheme}://{Request.Host}/Location/{created.Id}";
 
-        return FhirHttpResponses.Resource(created, StatusCodes.Status201Created);
+        return FhirHttpResponses.Resource(created, StatusCodes.Status201Created, Request);
     }
 
     [HttpPut("{id}")]
@@ -215,13 +215,12 @@ public class LocationController : ControllerBase
                 "Location not found.",
                 StatusCodes.Status404NotFound);
 
-        return FhirHttpResponses.Resource(updated);
+        return FhirHttpResponses.Resource(updated, request: Request);
     }
 
     private bool HasOnlySupportedParameters()
     {
-        return Request.Query.Keys.All(
-            parameter => SupportedSearchParameters.Contains(parameter));
+        return FhirHttpResponses.HasOnlySupportedSearchParameters(Request, SupportedSearchParameters);
     }
 
     private bool HasValidQueryValue(string parameterName, string? value)

@@ -1,0 +1,16 @@
+AroConnex Batch B — changed files only
+
+Copy the contents of this folder into the root of your existing AroConnex repository,
+preserving the relative folder structure and allowing overwrite.
+
+This patch contains only files changed for Batch B, plus two nullable-warning fixes:
+- src/AroConnex.Api/Fhir/FhirHttpResponses.cs
+- src/AroConnex.Adapter.Mock/MockEncounterAdapter.cs
+
+No solution/project files, bin/obj folders, or Git metadata are included.
+
+After copying, run:
+  dotnet clean AroConnex.slnx
+  dotnet build AroConnex.slnx
+
+This patch is based on the AroConnex-Latest.zip source snapshot supplied in this conversation.

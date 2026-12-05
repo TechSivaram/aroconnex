@@ -112,7 +112,9 @@ public class MockEncounterAdapter : IEncounterAdapter
                  MatchesStatus(encounter, criteria.StatusSystem, criteria.StatusCode) &&
                  DateSearchMatcher.Matches(
                      criteria.Date,
-                     DateSearchMatcher.ParsePeriod(encounter.Period))))
+                     encounter.Period is null
+                         ? null
+                         : DateSearchMatcher.ParsePeriod(encounter.Period))))
             .ToList();
 
         return Task.FromResult<IReadOnlyCollection<Encounter>>(results);

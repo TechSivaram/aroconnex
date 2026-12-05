@@ -51,7 +51,7 @@ public class PractitionerController : ControllerBase
                 "Practitioner not found.",
                 StatusCodes.Status404NotFound);
 
-        return FhirHttpResponses.Resource(practitioner);
+        return FhirHttpResponses.Resource(practitioner, request: Request);
     }
 
     [HttpGet]
@@ -70,6 +70,13 @@ public class PractitionerController : ControllerBase
                 OperationOutcome.IssueType.NotSupported,
                 "The requested response format is not supported.",
                 StatusCodes.Status406NotAcceptable);
+
+        if (!FhirHttpResponses.HasOnlySupportedSearchParameters(
+                Request, new[] { "identifier", "name", "active" }))
+            return FhirHttpResponses.Outcome(
+                OperationOutcome.IssueType.NotSupported,
+                "One or more search parameters are not supported for this resource.",
+                StatusCodes.Status400BadRequest);
 
         if (!HasValidQueryValue("identifier", identifier) ||
             !HasValidQueryValue("name", name) ||
@@ -115,7 +122,7 @@ public class PractitionerController : ControllerBase
             });
         }
 
-        return FhirHttpResponses.Resource(bundle);
+        return FhirHttpResponses.Resource(bundle, request: Request);
     }
 
     [HttpPost]
@@ -147,7 +154,7 @@ public class PractitionerController : ControllerBase
         Response.Headers.Location =
             $"{Request.Scheme}://{Request.Host}/Practitioner/{created.Id}";
 
-        return FhirHttpResponses.Resource(created, StatusCodes.Status201Created);
+        return FhirHttpResponses.Resource(created, StatusCodes.Status201Created, Request);
     }
 
     [HttpPut("{id}")]
@@ -197,7 +204,7 @@ public class PractitionerController : ControllerBase
                 "Practitioner not found.",
                 StatusCodes.Status404NotFound);
 
-        return FhirHttpResponses.Resource(updated);
+        return FhirHttpResponses.Resource(updated, request: Request);
     }
 
     private bool HasValidQueryValue(string parameterName, string? value)

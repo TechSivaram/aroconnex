@@ -53,7 +53,7 @@ public class EncounterController : ControllerBase
                 "Encounter not found.",
                 StatusCodes.Status404NotFound);
 
-        return FhirHttpResponses.Resource(encounter);
+        return FhirHttpResponses.Resource(encounter, request: Request);
     }
 
     [HttpGet]
@@ -73,6 +73,13 @@ public class EncounterController : ControllerBase
                 OperationOutcome.IssueType.NotSupported,
                 "The requested response format is not supported.",
                 StatusCodes.Status406NotAcceptable);
+
+        if (!FhirHttpResponses.HasOnlySupportedSearchParameters(
+                Request, new[] { "identifier", "patient", "status", "date" }))
+            return FhirHttpResponses.Outcome(
+                OperationOutcome.IssueType.NotSupported,
+                "One or more search parameters are not supported for this resource.",
+                StatusCodes.Status400BadRequest);
 
         if (!HasValidQueryValue("identifier", identifier) ||
             !HasValidQueryValue("patient", patient) ||
@@ -137,7 +144,7 @@ public class EncounterController : ControllerBase
             });
         }
 
-        return FhirHttpResponses.Resource(bundle);
+        return FhirHttpResponses.Resource(bundle, request: Request);
     }
 
     [HttpPost]
@@ -169,7 +176,7 @@ public class EncounterController : ControllerBase
         Response.Headers.Location =
             $"{Request.Scheme}://{Request.Host}/Encounter/{created.Id}";
 
-        return FhirHttpResponses.Resource(created, StatusCodes.Status201Created);
+        return FhirHttpResponses.Resource(created, StatusCodes.Status201Created, Request);
     }
 
     [HttpPut("{id}")]
@@ -219,7 +226,7 @@ public class EncounterController : ControllerBase
                 "Encounter not found.",
                 StatusCodes.Status404NotFound);
 
-        return FhirHttpResponses.Resource(updated);
+        return FhirHttpResponses.Resource(updated, request: Request);
     }
 
     private bool HasValidQueryValue(string name, string? value)

@@ -57,7 +57,7 @@ public class HealthcareServiceController : ControllerBase
                 "HealthcareService not found.",
                 StatusCodes.Status404NotFound);
 
-        return FhirHttpResponses.Resource(service);
+        return FhirHttpResponses.Resource(service, request: Request);
     }
 
     [HttpGet]
@@ -161,7 +161,7 @@ public class HealthcareServiceController : ControllerBase
             });
         }
 
-        return FhirHttpResponses.Resource(bundle);
+        return FhirHttpResponses.Resource(bundle, request: Request);
     }
 
     [HttpPost]
@@ -188,7 +188,7 @@ public class HealthcareServiceController : ControllerBase
         Response.Headers.Location =
             $"{Request.Scheme}://{Request.Host}/HealthcareService/{created.Id}";
 
-        return FhirHttpResponses.Resource(created, StatusCodes.Status201Created);
+        return FhirHttpResponses.Resource(created, StatusCodes.Status201Created, Request);
     }
 
     [HttpPut("{id}")]
@@ -230,13 +230,12 @@ public class HealthcareServiceController : ControllerBase
                 "HealthcareService not found.",
                 StatusCodes.Status404NotFound);
 
-        return FhirHttpResponses.Resource(updated);
+        return FhirHttpResponses.Resource(updated, request: Request);
     }
 
     private bool HasOnlySupportedParameters()
     {
-        return Request.Query.Keys.All(
-            parameter => SupportedSearchParameters.Contains(parameter));
+        return FhirHttpResponses.HasOnlySupportedSearchParameters(Request, SupportedSearchParameters);
     }
 
     private bool HasValidQueryValue(string parameterName, string? value)

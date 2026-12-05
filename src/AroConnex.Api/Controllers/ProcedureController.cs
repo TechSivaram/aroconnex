@@ -40,7 +40,7 @@ public class ProcedureController(ProcedureService service) : ControllerBase
                 "Procedure not found.",
                 StatusCodes.Status404NotFound);
 
-        return FhirHttpResponses.Resource(procedure);
+        return FhirHttpResponses.Resource(procedure, request: Request);
     }
 
     [HttpGet]
@@ -135,7 +135,7 @@ public class ProcedureController(ProcedureService service) : ControllerBase
             });
         }
 
-        return FhirHttpResponses.Resource(bundle);
+        return FhirHttpResponses.Resource(bundle, request: Request);
     }
 
     [HttpPost]
@@ -159,7 +159,7 @@ public class ProcedureController(ProcedureService service) : ControllerBase
 
         var created = await service.CreateAsync(procedure, cancellationToken);
         Response.Headers.Location = $"{Request.Scheme}://{Request.Host}/Procedure/{created.Id}";
-        return FhirHttpResponses.Resource(created, StatusCodes.Status201Created);
+        return FhirHttpResponses.Resource(created, StatusCodes.Status201Created, Request);
     }
 
     [HttpPut("{id}")]
@@ -195,11 +195,11 @@ public class ProcedureController(ProcedureService service) : ControllerBase
                 OperationOutcome.IssueType.NotFound,
                 "Procedure not found.",
                 StatusCodes.Status404NotFound);
-        return FhirHttpResponses.Resource(updated);
+        return FhirHttpResponses.Resource(updated, request: Request);
     }
 
     private bool HasOnlySupportedParameters() =>
-        Request.Query.Keys.All(SupportedSearchParameters.Contains);
+        FhirHttpResponses.HasOnlySupportedSearchParameters(Request, SupportedSearchParameters);
 
     private bool HasValidQueryValue(string name, string? value) =>
         FhirSearchParameterParsing.HasValidQueryValue(Request.Query, name, value);

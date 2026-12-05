@@ -51,7 +51,7 @@ public class MedicationController : ControllerBase
                 "Medication not found.",
                 StatusCodes.Status404NotFound);
 
-        return FhirHttpResponses.Resource(medication);
+        return FhirHttpResponses.Resource(medication, request: Request);
     }
 
     [HttpGet]
@@ -146,7 +146,7 @@ public class MedicationController : ControllerBase
             });
         }
 
-        return FhirHttpResponses.Resource(bundle);
+        return FhirHttpResponses.Resource(bundle, request: Request);
     }
 
     [HttpPost]
@@ -170,7 +170,7 @@ public class MedicationController : ControllerBase
 
         var created = await _medicationService.CreateAsync(medication, cancellationToken);
         Response.Headers.Location = $"{Request.Scheme}://{Request.Host}/Medication/{created.Id}";
-        return FhirHttpResponses.Resource(created, StatusCodes.Status201Created);
+        return FhirHttpResponses.Resource(created, StatusCodes.Status201Created, Request);
     }
 
     [HttpPut("{id}")]
@@ -207,12 +207,12 @@ public class MedicationController : ControllerBase
                 "Medication not found.",
                 StatusCodes.Status404NotFound);
 
-        return FhirHttpResponses.Resource(updated);
+        return FhirHttpResponses.Resource(updated, request: Request);
     }
 
     private bool HasOnlySupportedParameters()
     {
-        return Request.Query.Keys.All(SupportedSearchParameters.Contains);
+        return FhirHttpResponses.HasOnlySupportedSearchParameters(Request, SupportedSearchParameters);
     }
 
     private bool HasValidQueryValue(string name, string? value)

@@ -40,7 +40,7 @@ public class CoverageController(CoverageService service) : ControllerBase
                 OperationOutcome.IssueType.NotFound,
                 "Coverage not found.",
                 StatusCodes.Status404NotFound);
-        return FhirHttpResponses.Resource(coverage);
+        return FhirHttpResponses.Resource(coverage, request: Request);
     }
 
     [HttpGet]
@@ -159,7 +159,7 @@ public class CoverageController(CoverageService service) : ControllerBase
             });
         }
 
-        return FhirHttpResponses.Resource(bundle);
+        return FhirHttpResponses.Resource(bundle, request: Request);
     }
 
     [HttpPost]
@@ -183,7 +183,7 @@ public class CoverageController(CoverageService service) : ControllerBase
 
         var created = await service.CreateAsync(coverage, cancellationToken);
         Response.Headers.Location = $"{Request.Scheme}://{Request.Host}/Coverage/{created.Id}";
-        return FhirHttpResponses.Resource(created, StatusCodes.Status201Created);
+        return FhirHttpResponses.Resource(created, StatusCodes.Status201Created, Request);
     }
 
     [HttpPut("{id}")]
@@ -219,11 +219,11 @@ public class CoverageController(CoverageService service) : ControllerBase
                 OperationOutcome.IssueType.NotFound,
                 "Coverage not found.",
                 StatusCodes.Status404NotFound);
-        return FhirHttpResponses.Resource(updated);
+        return FhirHttpResponses.Resource(updated, request: Request);
     }
 
     private bool HasOnlySupportedParameters() =>
-        Request.Query.Keys.All(SupportedSearchParameters.Contains);
+        FhirHttpResponses.HasOnlySupportedSearchParameters(Request, SupportedSearchParameters);
 
     private bool HasValidQueryValue(string name, string? value) =>
         FhirSearchParameterParsing.HasValidQueryValue(Request.Query, name, value);

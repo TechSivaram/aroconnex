@@ -40,7 +40,7 @@ public class ExplanationOfBenefitController(ExplanationOfBenefitService service)
                 OperationOutcome.IssueType.NotFound,
                 "ExplanationOfBenefit not found.",
                 StatusCodes.Status404NotFound);
-        return FhirHttpResponses.Resource(explanation);
+        return FhirHttpResponses.Resource(explanation, request: Request);
     }
 
     [HttpGet]
@@ -144,7 +144,7 @@ public class ExplanationOfBenefitController(ExplanationOfBenefitService service)
             });
         }
 
-        return FhirHttpResponses.Resource(bundle);
+        return FhirHttpResponses.Resource(bundle, request: Request);
     }
 
     [HttpPost]
@@ -168,7 +168,7 @@ public class ExplanationOfBenefitController(ExplanationOfBenefitService service)
 
         var created = await service.CreateAsync(explanation, cancellationToken);
         Response.Headers.Location = $"{Request.Scheme}://{Request.Host}/ExplanationOfBenefit/{created.Id}";
-        return FhirHttpResponses.Resource(created, StatusCodes.Status201Created);
+        return FhirHttpResponses.Resource(created, StatusCodes.Status201Created, Request);
     }
 
     [HttpPut("{id}")]
@@ -204,11 +204,11 @@ public class ExplanationOfBenefitController(ExplanationOfBenefitService service)
                 OperationOutcome.IssueType.NotFound,
                 "ExplanationOfBenefit not found.",
                 StatusCodes.Status404NotFound);
-        return FhirHttpResponses.Resource(updated);
+        return FhirHttpResponses.Resource(updated, request: Request);
     }
 
     private bool HasOnlySupportedParameters() =>
-        Request.Query.Keys.All(SupportedSearchParameters.Contains);
+        FhirHttpResponses.HasOnlySupportedSearchParameters(Request, SupportedSearchParameters);
 
     private bool HasValidQueryValue(string name, string? value) =>
         FhirSearchParameterParsing.HasValidQueryValue(Request.Query, name, value);
