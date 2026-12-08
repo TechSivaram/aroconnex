@@ -71,7 +71,7 @@ public class PatientController : ControllerBase
                 StatusCodes.Status406NotAcceptable);
 
         if (!FhirHttpResponses.HasOnlySupportedSearchParameters(
-                Request, new[] { "identifier" }))
+                Request, new[] { "identifier", "_sort" }))
             return FhirHttpResponses.Outcome(
                 OperationOutcome.IssueType.NotSupported,
                 "One or more search parameters are not supported for this resource.",
@@ -98,8 +98,41 @@ public class PatientController : ControllerBase
                     StatusCodes.Status400BadRequest);
         }
 
-        var patients = await _patientService.SearchAsync(
-            identifierSearch, cancellationToken);
+        var patients = (await _patientService.SearchAsync(
+            identifierSearch, cancellationToken)).ToList();
+
+        // Patient currently supports sorting by the FHIR "name" search parameter.
+        // Apply sorting before FhirHttpResponses applies _count pagination.
+        if (Request.Query.ContainsKey("_sort"))
+        {
+            if (Request.Query["_sort"].Count != 1)
+                return FhirHttpResponses.Outcome(
+                    OperationOutcome.IssueType.Invalid,
+                    "The _sort parameter must be provided once.",
+                    StatusCodes.Status400BadRequest);
+
+            var sortValue = Request.Query["_sort"].ToString();
+            var descending = sortValue.StartsWith("-", StringComparison.Ordinal);
+            var sortField = descending ? sortValue[1..] : sortValue;
+
+            if (!string.Equals(sortField, "name", StringComparison.OrdinalIgnoreCase))
+                return FhirHttpResponses.Outcome(
+                    OperationOutcome.IssueType.NotSupported,
+                    "The Patient _sort parameter supports only 'name' and '-name'.",
+                    StatusCodes.Status400BadRequest);
+
+            patients = descending
+                ? patients
+                    .OrderByDescending(GetPatientFamilyName, StringComparer.OrdinalIgnoreCase)
+                    .ThenByDescending(GetPatientGivenNames, StringComparer.OrdinalIgnoreCase)
+                    .ThenBy(p => p.Id, StringComparer.Ordinal)
+                    .ToList()
+                : patients
+                    .OrderBy(GetPatientFamilyName, StringComparer.OrdinalIgnoreCase)
+                    .ThenBy(GetPatientGivenNames, StringComparer.OrdinalIgnoreCase)
+                    .ThenBy(p => p.Id, StringComparer.Ordinal)
+                    .ToList();
+        }
 
         var bundle = new Bundle
         {
@@ -121,6 +154,12 @@ public class PatientController : ControllerBase
 
         return FhirHttpResponses.Resource(bundle, request: Request);
     }
+
+    private static string GetPatientFamilyName(Patient patient) =>
+        patient.Name.FirstOrDefault()?.Family ?? string.Empty;
+
+    private static string GetPatientGivenNames(Patient patient) =>
+        string.Join(" ", patient.Name.FirstOrDefault()?.Given ?? new List<string>());
 
     private static bool TryParseIdentifierSearch(
         string? identifier,
