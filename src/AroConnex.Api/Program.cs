@@ -2,9 +2,11 @@ using AroConnex.Fhir.Configuration;
 using AroConnex.Api.Fhir;
 using AroConnex.Api.Validation;
 using AroConnex.Api.Smart;
+using AroConnex.Api.Authorization;
 using Microsoft.OpenApi;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization.Policy;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,6 +15,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.Configure<SmartConfigurationOptions>(
     builder.Configuration.GetSection(SmartConfigurationOptions.SectionName));
 builder.Services.AddMemoryCache();
+builder.Services.Configure<SmartAuthorizationOptions>(
+    builder.Configuration.GetSection(SmartAuthorizationOptions.SectionName));
 
 // JWT access-token validation against the configured OIDC provider.
 var oidcIssuer = builder.Configuration["AroConnex:Smart:Issuer"];
@@ -60,6 +64,9 @@ builder.Services.AddAuthorization(options =>
         .RequireAuthenticatedUser()
         .Build();
 });
+builder.Services.AddSingleton<IAuthorizationPolicyProvider, FhirScopePolicyProvider>();
+builder.Services.AddScoped<IAuthorizationHandler, FhirScopeAuthorizationHandler>();
+builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, FhirAuthorizationMiddlewareResultHandler>();
 builder.Services.AddHttpClient("OidcDiscovery", client =>
 {
     client.Timeout = TimeSpan.FromSeconds(10);
@@ -70,7 +77,10 @@ builder.Services.AddScoped<SmartConfigurationService>();
 builder.Services.AddScoped<FhirResourceValidator>();
 builder.Services.AddScoped<FhirResourceValidationFilter>();
 builder.Services.AddControllers(options =>
-    options.Filters.AddService<FhirResourceValidationFilter>());
+{
+    options.Filters.AddService<FhirResourceValidationFilter>();
+    options.Conventions.Add(new FhirScopeAuthorizationConvention());
+});
 builder.Services.AddOpenApi();
 builder.Services.AddSwaggerGen(options =>
 {
