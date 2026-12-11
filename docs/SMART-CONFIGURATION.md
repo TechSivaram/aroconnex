@@ -42,7 +42,9 @@ The following settings belong to AroConnex, not the identity provider, and must 
 - `ResponseTypesSupported`
 - `CodeChallengeMethodsSupported`
 
-Defaults advertise authorization-code flow, `code` response type and PKCE `S256`, but no SMART capabilities or scopes. Add capabilities and scopes only after the associated SMART launch and authorization behavior is implemented and tested.
+Defaults advertise authorization-code flow, `code` response type and PKCE `S256`. The checked-in development configuration explicitly advertises the implemented OIDC and SMART v2 permission capabilities. Add or remove capabilities and scopes only when the associated launch and authorization behavior is implemented and tested.
+
+The development configuration currently advertises `sso-openid-connect`, confidential symmetric/asymmetric client authentication, patient/user permission scopes, and SMART v2 permissions. It does not advertise EHR/standalone launch or Backend Services (`client_credentials`), because those workflows are not implemented by this FHIR API.
 
 Optional settings:
 
