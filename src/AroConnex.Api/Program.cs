@@ -102,7 +102,11 @@ builder.Services.AddCors(options =>
     options.AddPolicy("SmartAppCors", policy =>
     {
         policy
-            .WithOrigins("http://localhost:5173")
+            .WithOrigins(
+                            builder.Configuration["Cors:AllowedOrigins"]?
+                            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                            ?? Array.Empty<string>()
+                        )
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
