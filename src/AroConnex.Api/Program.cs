@@ -114,6 +114,11 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// Serve the public AroConnex landing page and local assets before API auth.
+// The FHIR controllers remain protected by the fallback authorization policy.
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.UseCors("SmartAppCors");
 
 if (app.Environment.IsDevelopment())

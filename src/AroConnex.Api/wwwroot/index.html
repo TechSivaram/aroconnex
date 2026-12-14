@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="AroConnex connects healthcare systems with FHIR APIs, HL7 integration, configurable adapters, and secure, interoperable data exchange.">
+<meta name="keywords" content="healthcare interoperability, FHIR API, HL7 integration, FHIR server, healthcare data exchange, SMART on FHIR, EHR integration, EMR integration, LIS integration">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AroConnex">
+<meta property="og:title" content="AroConnex | Healthcare Interoperability Platform">
+<meta property="og:description" content="Connect healthcare systems through FHIR APIs, HL7 integration, and configurable adapters.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="AroConnex | Healthcare Interoperability Platform">
+<meta name="twitter:description" content="FHIR APIs, HL7 integration, and connected healthcare data exchange.">
+<title>AroConnex | FHIR & HL7 Healthcare Interoperability Platform</title>
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "AroConnex",
+  "applicationCategory": "BusinessApplication",
+  "description": "Healthcare interoperability platform for FHIR APIs, HL7 integration, configurable adapters, and connected healthcare data exchange.",
+  "operatingSystem": "Web",
+  "publisher": {
+    "@type": "Organization",
+    "name": "TechSivaram",
+    "url": "/"
+  }
+}
+</script>
+
+<style>
+:root{--navy:#102b57;--blue:#1559b7;--green:#13852a;--orange:#f47712;--ink:#142744;--muted:#52627a;--line:#dce5ef;--pale:#f2f8fd;--mint:#eff8f0;--shadow:0 8px 24px rgba(16,43,87,.08)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#fff;line-height:1.55}a{color:inherit;text-decoration:none}.wrap{width:min(1160px,calc(100% - 40px));margin:auto}
+header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid #e7edf4}.nav{height:72px;display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{display:flex;align-items:center;white-space:nowrap}.brandmark{width:46px;height:46px;object-fit:contain;flex:none}.brand-name{font-size:25px;font-weight:800;letter-spacing:-.8px;color:var(--navy);margin-left:10px}.brand-name b{color:var(--green);display:inline-flex;align-items:center}.custom-x{display:inline-flex;width:.72em;height:.78em;vertical-align:baseline;margin-left:-.02em;position:relative}.custom-x svg{display:block;width:100%;height:100%;overflow:visible}.brand-card{width:min(100%,680px);padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}.brand-card img{display:block;width:100%;height:auto;border:0;box-shadow:none}.navlinks{display:flex;align-items:center;gap:25px;font-size:13px;font-weight:650;color:#263956}.navlinks a:hover{color:var(--green)}.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 20px;border-radius:9px;font-weight:750;font-size:14px;border:1px solid transparent;transition:.2s}.btn-primary{background:var(--green);color:#fff;box-shadow:0 5px 12px #13852a25}.btn-primary:hover{background:#0d7022;transform:translateY(-1px)}.btn-outline{border-color:var(--navy);color:var(--navy);background:#fff}.btn-outline:hover{background:#f3f7fc}.menu{display:none}
+.hero{overflow:hidden;background:#fff;position:relative}.hero:after{content:none}.hero-inner{position:relative;z-index:1;min-height:385px;display:grid;grid-template-columns:.9fr 1.25fr;align-items:center;gap:30px;padding:50px 0}.eyebrow{font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--green)}h1{font-size:clamp(36px,4.4vw,58px);line-height:1.05;letter-spacing:-2.5px;margin:12px 0 14px;color:var(--navy)}h1 .aro{color:var(--blue)}h1 .connex{color:var(--green)}h1 .x{color:var(--orange)}.hero p{max-width:600px;color:#354760;font-size:18px;line-height:1.5;margin:0 0 24px}.actions{display:flex;flex-wrap:wrap;gap:12px}.standards{display:flex;gap:22px;flex-wrap:wrap;margin-top:22px;font-size:13px;font-weight:650;color:#263956}.standards span:before{content:"✓";color:var(--green);font-weight:900;margin-right:8px}.hero-art{display:flex;justify-content:center;align-items:center;min-height:300px}.hero-art img{width: min(100%, 660px);height:auto;display:block;background:transparent;border:0;box-shadow:none}
+section{padding:58px 0}.section-head{text-align:center;margin:0 auto 30px;max-width:700px}.section-head h2,.intro h2{font-size:30px;letter-spacing:-.8px;line-height:1.2;color:var(--navy);margin:0 0 9px}.section-head p,.intro p{color:var(--muted);margin:0}.why{display:grid;grid-template-columns:1fr 2.2fr;gap:35px;align-items:center;padding-top:38px}.intro h2{font-size:27px}.intro p{font-size:15px}.mini-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.tile,.feature,.demo,.resource{border:1px solid var(--line);border-radius:13px;background:#fff;box-shadow:var(--shadow)}.tile{padding:20px 14px;text-align:center}.symbol{height:38px;width:38px;margin:0 auto 10px;color:var(--green)}.tile h3,.feature h3,.demo h3{font-size:15px;color:var(--navy);margin:0 0 5px}.tile p,.feature p,.demo p{font-size:13px;color:var(--muted);margin:0;line-height:1.45}.features{background:#fbfdff}.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.feature{padding:22px;box-shadow:none}.feature .symbol{margin:0 0 13px}.feature h3{font-size:16px}.demos{background:linear-gradient(100deg,#f1faf2,#f4f9ff)}.demo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.demo{display:flex;gap:14px;align-items:flex-start;padding:20px}.demo .symbol{flex:0 0 38px;margin:0}.demo h3{margin-top:2px}.architecture{display:grid;grid-template-columns:.8fr 1.6fr;gap:35px;align-items:center}.architecture .intro p{margin-bottom:18px}.arch-diagram{display:grid;grid-template-columns:1fr 30px 1.2fr 30px 1fr;gap:8px;align-items:center}.arch-box{border:1px solid #cfdae8;border-radius:12px;padding:15px 12px;background:#fff;text-align:center;font-size:13px}.arch-box strong{display:block;color:var(--navy);margin-bottom:10px}.arch-box span{display:block;padding:8px 5px;margin:5px 0;border-radius:6px;background:#edf5ff}.arch-box .greenbar{background:#e9f6e9}.arrow{font-size:23px;color:var(--green);text-align:center}.security{padding:25px 0;background:#f1f8fd}.security-inner{display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:24px;align-items:center}.security h2{font-size:24px;color:var(--navy);margin:0 0 5px}.security p{font-size:13px;color:var(--muted);margin:0}.security-item{display:flex;gap:12px;align-items:center}.security-item .symbol{flex:0 0 34px;margin:0}.developers{display:grid;grid-template-columns:.9fr 2.1fr;gap:35px;align-items:center}.resource-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.resource{padding:17px;display:flex;align-items:center;gap:11px;font-weight:700;color:var(--navy);font-size:14px}.resource svg{width:25px;height:25px;color:var(--green);flex:none}.cta{padding:40px 0;text-align:center;color:#fff;background:linear-gradient(110deg,#168b2d,#087c6d 58%,#1559a8);position:relative;overflow:hidden}.cta:before,.cta:after{content:"";position:absolute;width:420px;height:150px;border:30px solid #ffffff18;border-radius:50%;transform:rotate(-20deg)}.cta:before{left:-100px;top:-85px}.cta:after{right:-110px;bottom:-100px}.cta h2{font-size:30px;margin:0 0 5px;position:relative}.cta p{margin:0 0 20px;color:#eaf7ef;position:relative}.cta .btn{position:relative}.cta .btn-primary{background:#fff;color:var(--green)}.cta .btn-outline{border-color:#fff;background:transparent;color:#fff}footer{background:#0d2448;color:#d8e4f4;padding:28px 0 18px}.footer-inner{display:flex;justify-content:space-between;align-items:center;gap:24px;font-size:12px}.footer-left{display:flex;align-items:center;gap:22px;min-width:0}.footer-brand{display:flex;align-items:center;justify-content:center;width:64px;height:64px;background:#fff;border-radius:13px;flex:none}.footer-brand img{width:46px;height:46px;object-fit:contain}.footer-brand-copy{display:flex;flex-direction:column;gap:8px}.footer-brand-name{font-size:30px;line-height:1.1;font-weight:850;white-space:nowrap}.footer-brand-name .footer-aro{color:#fff}.footer-brand-name .footer-connex{color:#fff}.footer-tagline{font-size:18px;color:#aebed3;white-space:nowrap}.footer-links{display:flex;align-items:center;gap:24px;flex-wrap:wrap;white-space:nowrap;font-size:16px}.footer-links a:hover{color:#fff}.footer-copyright{text-align:center;border-top:1px solid #ffffff18;margin-top:24px;padding-top:14px;color:#aebed3;font-size:12px}
+@media(max-width:900px){.navlinks{gap:13px}.navlinks a:not(.btn){display:none}.hero-inner{grid-template-columns:1fr .75fr}.why{grid-template-columns:1fr}.mini-grid{grid-template-columns:repeat(2,1fr)}.architecture{grid-template-columns:1fr}.security-inner{grid-template-columns:repeat(2,1fr)}.developers{grid-template-columns:1fr}}
+@media(max-width:600px){.brand-card{width:min(100%,460px)}.wrap{width:min(100% - 28px,1160px)}.nav{height:62px}.brandmark{width:34px;height:34px}.brand-name{font-size:21px;margin-left:7px}.brand-card{padding:12px}.navlinks .btn{padding:9px 12px;font-size:12px}.hero-inner{grid-template-columns:1fr;padding:38px 0 28px;gap:8px}.hero-art{min-height:190px}.hero-art svg{width:230px}h1{font-size:42px}.hero p{font-size:16px}.standards{gap:12px}.section-head h2{font-size:26px}section{padding:42px 0}.mini-grid,.feature-grid,.demo-grid{grid-template-columns:1fr 1fr}.feature{padding:17px}.demo{padding:15px;display:block}.demo .symbol{margin-bottom:10px}.arch-diagram{grid-template-columns:1fr}.arrow{transform:rotate(90deg)}.security-inner{grid-template-columns:1fr 1fr}.security-inner>div:first-child{grid-column:1/-1}.resource-grid{grid-template-columns:1fr}.footer-inner{align-items:flex-start;flex-direction:column}.footer-left{flex-wrap:wrap;gap:14px}.footer-brand{width:72px;height:72px}.footer-brand img{width:54px;height:54px}.footer-brand-name{font-size:25px}.footer-tagline{font-size:14px;white-space:normal}.footer-links{gap:14px;white-space:normal}}
+
+.hero-image-only{display:flex;justify-content:center;align-items:center;min-height:0;padding:20px 0 34px}
+.hero-image{display:block;width:100%;height:auto;max-height:calc(100vh - 110px);object-fit:contain;object-position:center;border:0;border-radius:18px}
+@media(max-width:600px){.hero-image-only{padding:12px 0 22px}.hero-image{width:100%;max-height:none;border-radius:10px}}
+
+/* Hero layout aligned with the AroConnex reference design */
+.hero-framed{background:#fff;padding:24px 0 18px;overflow:visible}
+.hero-framed .hero-inner{width:min(1240px,calc(100% - 64px));min-height:590px;grid-template-columns:.88fr 1.12fr;gap:42px;padding:54px 72px 62px;position:relative;isolation:isolate}
+.hero-framed .hero-inner:before{content:none!important;display:none!important}
+.hero-framed .hero-copy{padding-left:4px;max-width:490px}
+.hero-framed h1{font-size:clamp(38px,3.55vw,52px);line-height:1.04;letter-spacing:-2px;margin:16px 0 14px}
+.hero-framed .hero-art{min-height:0;justify-content:center}
+.hero-framed .hero-art img{width:min(100%,610px);max-height:430px;object-fit:contain;filter:none}
+.hero-framed .hero-copy p{font-size:16px;max-width:470px;margin-bottom:20px}
+.hero-framed .eyebrow{font-size:11px;letter-spacing:1.4px}
+.hero-framed .standards{margin-top:20px;gap:18px;font-size:12px}
+@media(max-width:900px){
+ .hero-framed .hero-inner{width:calc(100% - 36px);grid-template-columns:1fr 1fr;gap:22px;padding:48px 34px;min-height:490px}
+ .hero-framed .hero-inner:before{content:none!important;display:none!important}
+ .hero-framed h1{font-size:clamp(34px,5vw,46px)}
+}
+@media(max-width:600px){
+ .hero-framed{padding:10px 0 8px}
+ .hero-framed .hero-inner{width:calc(100% - 24px);grid-template-columns:1fr;gap:12px;padding:42px 24px 30px;min-height:0}
+ .hero-framed .hero-inner:before{content:none!important;display:none!important}
+ .hero-framed .hero-copy{padding:0}
+ .hero-framed h1{font-size:40px;letter-spacing:-1.6px}
+ .hero-framed .hero-copy p{font-size:15px}
+ .hero-framed .hero-art{min-height:0;padding-top:8px}
+ .hero-framed .hero-art img{width:100%;max-height:none}
+ .hero-framed .standards{gap:12px;font-size:11px}
+}
+
+.live-demo-card{display:grid;grid-template-columns:minmax(280px,1.15fr) minmax(260px,.85fr);gap:26px;align-items:center;padding:24px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:var(--shadow)}
+.live-demo-shot{display:block;width:100%;height:auto;max-height:390px;object-fit:cover;object-position:top;border:1px solid var(--line);border-radius:12px}
+.live-demo-content h3{font-size:23px;color:var(--navy);margin:0 0 8px}
+.live-demo-content p{color:var(--muted);line-height:1.6}
+.demo-credentials{display:grid;gap:9px;padding:15px;margin:17px 0;background:#f1faf2;border:1px solid #d8eddd;border-radius:12px}
+.demo-credential-row{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.demo-credential-row span{font-size:13px;color:var(--muted)}
+.demo-credential-row code{font-weight:700;color:var(--navy);font-size:14px}
+@media(max-width:760px){.live-demo-card{grid-template-columns:1fr}.live-demo-shot{max-height:280px}}
+
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="brand" href="#top" aria-label="AroConnex home"><img class="brandmark" src="/assets/aroconnex-header-logo.webp" alt="AroConnex"><span class="brand-name"><span>Aro</span><b>Connex</b></span></a>
+<nav class="navlinks" aria-label="Main navigation"><a href="#overview">Overview</a><a href="#features">Features</a><a href="#demos">Live Demos</a><a href="#architecture">Architecture</a><a href="#security">Security</a><a href="#developers">Developers</a><a class="btn btn-primary" href="#get-started">Get Started</a></nav>
+</div></header>
+<main id="top">
+<section class="hero hero-framed" id="overview">
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <div class="eyebrow">Healthcare interoperability, simplified</div>
+      <h1><span class="aro">Aro</span><span class="connex">Connex</span><br>Healthcare<br>Interoperability<br>Platform</h1>
+      <p>Connect, exchange, and transform healthcare data with industry standards—FHIR, HL7, and open APIs.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#features">Explore the Platform <span aria-hidden="true">→</span></a>
+        <a class="btn btn-outline" href="#developers">Developer Resources</a>
+      </div>
+      <div class="standards"><span>FHIR R4 / R5</span><span>HL7 v2</span><span>REST APIs</span></div>
+    </div>
+    <div class="hero-art">
+      <img src="/assets/aroconnex-hero.webp" alt="AroConnex healthcare interoperability platform: FHIR R4 and R5, HL7 v2, REST APIs and interoperability">
+    </div>
+  </div>
+</section>
+<section><div class="wrap why"><div class="intro"><h2>Why AroConnex?</h2><p>A standards-based interoperability layer for EHR, EMR, LIS, RIS, and other healthcare systems—enabling secure, reliable, seamless data exchange.</p></div><div class="mini-grid"><article class="tile"><svg class="symbol" viewBox="0 0 40 40"><path d="m20 4 15 8-15 8-15-8 15-8Zm-15 15 15 8 15-8M5 27l15 8 15-8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg><h3>Standards-Based</h3><p>FHIR and HL7 interoperability</p></article><article class="tile"><svg class="symbol" viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="8" cy="20" r="4"/><circle cx="31" cy="8" r="4"/><circle cx="31" cy="32" r="4"/><path d="m12 18 15-8M12 22l15 8"/></g></svg><h3>Connect Systems</h3><p>EHR, EMR, LIS, RIS and more</p></article><article class="tile"><svg class="symbol" viewBox="0 0 40 40"><path d="M4 12h30l-6-6m8 22H6l6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Exchange Data</h3><p>Clinical and administrative data</p></article><article class="tile"><svg class="symbol" viewBox="0 0 40 40"><path d="M5 29 17 17l7 7L35 8M25 8h10v10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Accelerate Integration</h3><p>Adapters, connectors and tools</p></article></div></div></section>
+<section class="features" id="features"><div class="wrap"><div class="section-head"><h2>Key Features</h2><p>Building blocks for secure, scalable healthcare interoperability.</p></div><div class="feature-grid"><article class="feature"><svg class="symbol" viewBox="0 0 40 40"><path d="m20 4 15 8-15 8-15-8 15-8Zm-15 15 15 8 15-8M5 27l15 8 15-8" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><h3>FHIR Services</h3><p>FHIR REST APIs and resource-based access, designed around the implementation’s supported FHIR version.</p></article><article class="feature"><svg class="symbol" viewBox="0 0 40 40"><path d="M7 5h20v30H7zM13 13h8m-8 7h8m-8 7h5M27 15h8l-4-4m4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg><h3>HL7 Integration</h3><p>Receive and send HL7 v2 messages with configurable mapping and transformation.</p></article><article class="feature"><svg class="symbol" viewBox="0 0 40 40"><path d="m14 10-9 10 9 10M26 10l9 10-9 10M23 6l-6 28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><h3>Unified APIs</h3><p>Consistent API access for search, read, and exchange workflows.</p></article><article class="feature"><svg class="symbol" viewBox="0 0 40 40"><path d="M4 12h30l-6-6m8 22H6l6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><h3>Data Transformation</h3><p>Map and validate data between formats and connected systems.</p></article><article class="feature"><svg class="symbol" viewBox="0 0 40 40"><path d="M5 34h31M9 30V19h6v11m5 0V10h6v20m5 0V4h5v26" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><h3>Observability</h3><p>Integration health, diagnostics, operational logs, and audit visibility.</p></article><article class="feature"><svg class="symbol" viewBox="0 0 40 40"><path d="M15 5h10v8h8v10h-8v8H15v-8H7V13h8z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg><h3>Extensible & Modular</h3><p>Pluggable adapters, resource providers, and custom workflows.</p></article><article class="feature"><svg class="symbol" viewBox="0 0 40 40"><rect x="8" y="5" width="24" height="30" rx="3" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M14 13h12M14 20h12M14 27h7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><h3>SMART on FHIR Apps</h3><p>Connect SMART-enabled applications as consumers of FHIR APIs, using standards-based authorization.</p></article></div></div></section>
+<section class="demos" id="demos"><div class="wrap">
+<div class="section-head"><h2>Live Demo: AroVista SMART on FHIR</h2><p>Experience how a SMART on FHIR application connects to AroConnex and accesses clinical data with user-authorized permissions.</p></div>
+<div class="live-demo-card">
+<a href="https://arovista.onrender.com/" target="_blank" rel="noopener noreferrer" aria-label="Open AroVista live demo"><img class="live-demo-shot" src="/assets/arovista-live-demo.webp" alt="AroVista SMART on FHIR clinical overview dashboard"/></a>
+<div class="live-demo-content">
+<h3>AroVista | SMART on FHIR</h3>
+<p>A clinical workspace demonstrating standalone SMART authorization and access to patient data through AroConnex.</p>
+<div class="demo-credentials" aria-label="Demo login credentials">
+<div class="demo-credential-row"><span>Username</span><code>smart</code></div>
+<div class="demo-credential-row"><span>Password</span><code>Password123!</code></div>
+</div>
+<a class="btn btn-primary" href="https://arovista.onrender.com/" target="_blank" rel="noopener noreferrer">Launch Live Demo ↗</a>
+<p><small>Use the demo credentials above when prompted to sign in. Please do not enter real patient information.</small></p>
+</div></div></div></section>
+<section id="architecture"><div class="wrap architecture"><div class="intro"><h2>Architecture</h2><p>A modular interoperability layer connecting healthcare systems through standards, APIs, and configurable adapters.</p><a class="btn btn-outline" href="#developers">Explore developer resources →</a></div><div class="arch-diagram"><div class="arch-box"><strong>Healthcare Systems</strong><span>EHR / EMR</span><span>LIS / Lab</span><span>RIS / Imaging</span><span>Other systems</span></div><div class="arrow">↔</div><div class="arch-box"><strong>AroConnex</strong><span>FHIR REST Services</span><span>HL7 v2 Integration</span><span class="greenbar">Mapping & Transformation</span><span>Adapters / Providers</span><span>Security & Audit</span></div><div class="arrow">↔</div><div class="arch-box"><strong>Consumers</strong><span>Clinical applications</span><span>SMART on FHIR Apps</span><span>Data platforms</span><span>Partner APIs</span><span>Analytics</span></div></div></div></section>
+<section class="security" id="security"><div class="wrap security-inner"><div><h2>Security & Trust</h2><p>Designed to support secure healthcare data exchange. Final controls depend on deployment and configuration.</p></div><div class="security-item"><svg class="symbol" viewBox="0 0 40 40"><rect x="8" y="17" width="24" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M13 17v-6a7 7 0 0 1 14 0v6" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><p><strong>Identity & Access</strong><br>OIDC / OAuth2 and access controls</p></div><div class="security-item"><svg class="symbol" viewBox="0 0 40 40"><path d="M20 4 34 10v10c0 9-6 14-14 17C12 34 6 29 6 20V10zM13 20l5 5 10-11" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><p><strong>Data Protection</strong><br>Secure transport and deployment practices</p></div><div class="security-item"><svg class="symbol" viewBox="0 0 40 40"><path d="M8 5h24v30H8zM13 13h14m-14 7h14m-14 7h9" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><p><strong>Auditability</strong><br>Traceable integration activity</p></div></div></section>
+<section id="developers"><div class="wrap developers"><div class="intro"><h2>For Developers</h2><p>Build and extend AroConnex with implementation guides, API references, and examples.</p></div><div class="resource-grid"><a class="resource" href="/swagger"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h13l5 5v19H6zM19 3v6h5M10 14h10M10 19h10M10 24h7"/></svg>Documentation</a><a class="resource" href="#developers"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2"><path d="m10 8-7 7 7 7m10-14 7 7-7 7M18 4l-6 22"/></svg>Source & Samples</a><a class="resource" href="#developers"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h22v18H4zM4 8l11 9L26 8"/></svg>Contact the Team</a></div></div></section>
+<section class="cta" id="get-started"><div class="wrap"><h2>Get Started with AroConnex</h2><p>Build connected, interoperable, future-ready healthcare solutions.</p><div class="actions" style="justify-content:center"><a class="btn btn-primary" href="#developers">Contact Us →</a><a class="btn btn-outline" href="#features">Explore Features</a></div></div></section>
+</main><footer><div class="wrap footer-inner"><div class="footer-left"><span class="footer-brand"><img src="/assets/aroconnex-icon.svg" alt="AroConnex logo"></span><span class="footer-brand-copy"><span class="footer-brand-name"><span class="footer-aro">Aro</span><span class="footer-connex">Connex</span></span><span class="footer-tagline">Healthcare Interoperability Platform</span></span></div><div class="footer-links"><a href="#security">Security</a><a href="#developers">Contact</a><span>A TechSivaram Product</span></div></div><div class="wrap footer-copyright">@2026 AroConnex. Healthcare Interoperability Platform</div></footer>
+
+</body></html>
