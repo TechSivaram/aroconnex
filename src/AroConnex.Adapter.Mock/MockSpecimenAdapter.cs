@@ -46,6 +46,21 @@ public class MockSpecimenAdapter : ISpecimenAdapter
             "Practitioner/practitioner-001",
             "SP-ACC-1003",
             "Specimen/specimen-002");
+
+        for (var index = 1; index <= 10; index++)
+        {
+            AddSample(
+                $"specimen-test-{index:000}",
+                $"TEST-SP-{index:000}",
+                Specimen.SpecimenStatus.Available,
+                $"Patient/patient-test-{index:000}",
+                "119297000",
+                "Blood specimen",
+                "2026-01-15T09:00:00Z",
+                "Practitioner/practitioner-004",
+                $"TEST-ACC-{index:000}",
+                null);
+        }
     }
 
     public Task<Specimen?> GetByIdAsync(string id, CancellationToken cancellationToken = default)

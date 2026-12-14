@@ -1,0 +1,96 @@
+# Synthetic SMART on FHIR test data
+
+## What is seeded
+
+When the Mock Patient and Observation adapters are first resolved, they add the following deterministic fixtures to their in-memory stores:
+
+- 10 additional Patients: `patient-test-001` through `patient-test-010`.
+- 101 Observations per test Patient: `observation-test-001-001` through `observation-test-010-101`.
+- 1,010 new Observations in total, in addition to the three pre-existing Observation fixtures.
+- Existing `patient-001` and `observation-001` through `observation-003` are retained.
+
+Each test Patient has an MRN identifier, active status, administrative gender, birth date, and fictional name. Each test Observation references exactly one test Patient, contains a LOINC code and category, a UCUM-coded Quantity, `effectiveDateTime`, `issued`, and either `final` or `preliminary` status. The original 22 vital-sign and laboratory concepts remain in the first 100 records per patient with plausible bounded synthetic values. A separate fasting-glucose Observation (`LOINC 1558-6`) is added as record 101 for each patient, with a synthetic 70–99 mg/dL demonstration range. Effective dates span approximately the preceding 12 months (relative to the fixture reference date in `MockClinicalTestData`).
+
+The fixture IDs and values are deterministic. `TryAdd` is used so an existing resource with the same ID is not replaced.
+
+## Storage limitation
+
+The current Mock adapters use `ConcurrentDictionary` and are registered as singletons. This means the fixture data is available through the running API process, but is not durable database storage: it is recreated when the process starts and is lost when the process stops. The existing REST/EHR adapter or a persistent repository is required for durable persistence. No existing patient or observation is deleted or updated by this fixture seeding.
+
+## API examples
+
+The API's fallback authorization policy requires a valid access token. Use an access token with the appropriate Patient and Observation read scopes. The examples below assume the API is listening at `http://localhost:5197`.
+
+Retrieve one test Patient:
+
+```http
+GET /Patient/patient-test-001
+Accept: application/fhir+json
+Authorization: Bearer <access-token>
+```
+
+Search Patients:
+
+```http
+GET /Patient
+Accept: application/fhir+json
+Authorization: Bearer <access-token>
+```
+
+Observation first page (20 results):
+
+```http
+GET /Observation?patient=patient-test-001&_count=20&_sort=date
+Accept: application/fhir+json
+Authorization: Bearer <access-token>
+```
+
+The response is a FHIR searchset Bundle with `total: 101`, up to 20 entries, and `self`, `first`, `next`, and `last` links. The `next` link contains a server-generated opaque `_page` token. Follow that URL as-is; do not calculate offsets or construct a token.
+
+Second page:
+
+```http
+GET <the exact URL in the first response's link where relation is "next">
+Accept: application/fhir+json
+Authorization: Bearer <access-token>
+```
+
+Each subsequent full page contains the next 20 observations and normally includes `previous` and `next` links.
+
+Final (fifth) page:
+
+```http
+GET <follow the next link until the response has no "next" link>
+Accept: application/fhir+json
+Authorization: Bearer <access-token>
+```
+
+The final page contains one observation and includes `previous` and `last`, but no `next` link. `Bundle.total` remains 101 on every page. For ascending date sort, the generated IDs are sequential by fixture observation number across pages: `...-001` to `...-020`, then `...-021` to `...-040`, and so on, with `...-101` on the final page. `_sort=-date` reverses the date order.
+
+Other supported search examples:
+
+```http
+GET /Observation?patient=patient-test-001&_count=20&code%3Atext=Glu
+GET /Observation?patient=patient-test-001&_count=20&code%3Atext=Blood
+GET /Observation?patient=patient-test-001&_count=20&code%3Atext=Heart
+GET /Observation?patient=patient-test-001&_count=20&code%3Atext=Cholesterol
+GET /Observation?patient=patient-test-001&code=http%3A%2F%2Floinc.org%7C2345-7
+GET /Observation?patient=patient-test-001&code=http%3A%2F%2Floinc.org%7C1558-6
+GET /Observation?patient=patient-test-001&category=vital-signs
+GET /Observation?patient=patient-test-001&category=laboratory
+GET /Observation?patient=patient-test-001&status=final
+```
+
+## Local verification
+
+Run the API using the Mock adapter configuration and supply an access token:
+
+```powershell
+.\scripts\verify-mock-clinical-test-data.ps1 `
+  -BaseUrl "http://localhost:5197" `
+  -AccessToken "<your-access-token>"
+```
+
+The script checks all 10 Patient reads, Patient search, 101 Observation results per patient, all six pages of each patient's result set, stable ascending and descending date order, unique IDs across pages, correct `Bundle.total`, patient isolation, and the requested text/token/category/status filters.
+
+The script prints the first, second, and final page request URLs for `patient-test-001`. The actual `_page` token is generated by the running server and must be taken from the preceding response's `next` link.

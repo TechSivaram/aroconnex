@@ -1,4 +1,4 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 using AroConnex.Adapter.Abstractions;
 using Hl7.Fhir.Model;
 using Task = System.Threading.Tasks.Task;
@@ -39,6 +39,10 @@ public class MockPatientAdapter : IPatientAdapter
         };
 
         _patients.TryAdd(patient.Id, patient);
+
+        // Add synthetic SMART-on-FHIR test patients without replacing existing fixtures.
+        foreach (var testPatient in MockClinicalTestData.CreatePatients())
+            _patients.TryAdd(testPatient.Id!, testPatient);
     }
 
     public Task<Patient?> GetByIdAsync(

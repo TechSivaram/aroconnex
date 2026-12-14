@@ -46,7 +46,7 @@ public class FhirMetadataController : ControllerBase
                 new CapabilityStatement.RestComponent
                 {
                     Mode = CapabilityStatement.RestfulCapabilityMode.Server,
-                    Documentation = "AroConnex exposes FHIR R4 JSON REST endpoints. Search supports _count (default 20, maximum 100) and the AroConnex-specific _page opaque offset token. Search responses include self, first, previous, next, and last links when applicable. Paging is stateless and does not provide a stable snapshot if upstream data changes between requests. Conditional reads support If-None-Match and If-Modified-Since when Last-Modified metadata is available. Resource endpoints require a valid JWT Bearer access token; the metadata endpoint is public.",
+                    Documentation = "AroConnex exposes FHIR R4 JSON REST endpoints. Search supports _count (default 20, maximum 100), the AroConnex-specific _page opaque offset token, and Observation and DiagnosticReport support _sort=date or _sort=-date. Sorting is applied after filtering and before paging; equal dates use the resource ID as a stable tie-breaker. The mock adapter evaluates searches in memory; database-side execution depends on a future persistence-backed adapter. Search responses include self, first, previous, next, and last links when applicable. Paging is stateless and does not provide a stable snapshot if upstream data changes between requests. Conditional reads support If-None-Match and If-Modified-Since when Last-Modified metadata is available. Resource endpoints require a valid JWT Bearer access token; the metadata endpoint is public.",
 
                     Resource =
                     [
@@ -181,6 +181,25 @@ public class FhirMetadataController : ControllerBase
                                     Type = SearchParamType.Token,
                                     Documentation = "Search by Practitioner active status."
                                 }
+                            ]
+                        },
+                        new CapabilityStatement.ResourceComponent
+                        {
+                            Type = ResourceType.PractitionerRole.ToString(),
+                            Interaction =
+                            [
+                                new CapabilityStatement.ResourceInteractionComponent { Code = CapabilityStatement.TypeRestfulInteraction.Read },
+                                new CapabilityStatement.ResourceInteractionComponent { Code = CapabilityStatement.TypeRestfulInteraction.SearchType },
+                                new CapabilityStatement.ResourceInteractionComponent { Code = CapabilityStatement.TypeRestfulInteraction.Create },
+                                new CapabilityStatement.ResourceInteractionComponent { Code = CapabilityStatement.TypeRestfulInteraction.Update }
+                            ],
+                            SearchParam =
+                            [
+                                new CapabilityStatement.SearchParamComponent { Name = "practitioner", Definition = "http://hl7.org/fhir/SearchParameter/PractitionerRole-practitioner", Type = SearchParamType.Reference, Documentation = "Search by practitioner reference." },
+                                new CapabilityStatement.SearchParamComponent { Name = "organization", Definition = "http://hl7.org/fhir/SearchParameter/PractitionerRole-organization", Type = SearchParamType.Reference, Documentation = "Search by organization reference." },
+                                new CapabilityStatement.SearchParamComponent { Name = "specialty", Definition = "http://hl7.org/fhir/SearchParameter/PractitionerRole-specialty", Type = SearchParamType.Token, Documentation = "Search by specialty." },
+                                new CapabilityStatement.SearchParamComponent { Name = "role", Definition = "http://hl7.org/fhir/SearchParameter/PractitionerRole-role", Type = SearchParamType.Token, Documentation = "Search by practitioner role code." },
+                                new CapabilityStatement.SearchParamComponent { Name = "active", Definition = "http://hl7.org/fhir/SearchParameter/PractitionerRole-active", Type = SearchParamType.Token, Documentation = "Search by active status." }
                             ]
                         },
                         new CapabilityStatement.ResourceComponent
@@ -568,7 +587,7 @@ public class FhirMetadataController : ControllerBase
                                     Name = "code",
                                     Definition = "http://hl7.org/fhir/SearchParameter/clinical-code",
                                     Type = SearchParamType.Token,
-                                    Documentation = "Search by Observation code."
+                                    Documentation = "Search by Observation code token; supports the :text modifier for case-insensitive substring matching across CodeableConcept.text and Coding.display."
                                 },
                                 new CapabilityStatement.SearchParamComponent
                                 {

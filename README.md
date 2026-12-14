@@ -45,3 +45,8 @@ dotnet test
 
 The build/tests could not be executed in the preparation environment because
 the .NET SDK is not installed there.
+
+
+## Synthetic DiagnosticReport test data
+
+See [docs/MOCK-DIAGNOSTIC-REPORT-TEST-DATA.md](docs/MOCK-DIAGNOSTIC-REPORT-TEST-DATA.md) for the 1,000 seeded reports, search/sort/paging behavior, API examples, and verification script (`scripts/verify-diagnostic-report-test-data.ps1`).

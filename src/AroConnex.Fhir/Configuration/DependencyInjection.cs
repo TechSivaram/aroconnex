@@ -15,6 +15,7 @@ public static class DependencyInjection
         services.AddScoped<PatientService>();
         services.AddScoped<EncounterService>();
         services.AddScoped<PractitionerService>();
+        services.AddScoped<PractitionerRoleService>();
         services.AddScoped<OrganizationService>();
         services.AddScoped<LocationService>();
         services.AddScoped<HealthcareServiceService>();
@@ -28,6 +29,7 @@ public static class DependencyInjection
         services.AddScoped<MedicationAdministrationService>();
         services.AddScoped<ProcedureService>();
         services.AddScoped<DiagnosticReportService>();
+        services.AddScoped<ProvenanceService>();
         services.AddScoped<ServiceRequestService>();
         services.AddScoped<SpecimenService>();
         services.AddScoped<CarePlanService>();

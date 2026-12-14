@@ -47,8 +47,20 @@ public class MockOrganizationAdapter : IOrganizationAdapter
             "Clearbrook Labs",
             "laboratory",
             "Diagnostic laboratory",
-            active: false,
+            active: true,
             "8 Meridian Road",
+            "Fairhaven",
+            "CA",
+            "organization-001");
+        AddSample(
+            "organization-004",
+            "ORG-1004",
+            "Riverside Reference Laboratory",
+            "Riverside Labs",
+            "laboratory",
+            "Reference laboratory",
+            active: true,
+            "42 River Park Drive",
             "Fairhaven",
             "CA",
             "organization-001");

@@ -13,4 +13,7 @@ public sealed record DiagnosticReportSearchCriteria(
     string? StatusCode = null,
     string? PerformerReference = null,
     string? ResultReference = null,
-    string? SpecimenReference = null);
+    string? SpecimenReference = null,
+    bool SortByDate = false,
+    bool SortByDateDescending = false,
+    string? CodeText = null);

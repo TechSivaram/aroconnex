@@ -15,8 +15,8 @@ public class DiagnosticReportController(DiagnosticReportService service) : Contr
 {
     private static readonly HashSet<string> SupportedSearchParameters =
     [
-        "patient", "encounter", "category", "code", "date", "issued",
-        "status", "performer", "result", "specimen"
+        "patient", "encounter", "category", "code", "code:text", "date", "issued",
+        "status", "performer", "result", "specimen", "_sort"
     ];
 
     private const string StatusSystem = "http://hl7.org/fhir/diagnostic-report-status";
@@ -69,6 +69,7 @@ public class DiagnosticReportController(DiagnosticReportService service) : Contr
             !HasValidQueryValue("encounter", encounter) ||
             !HasValidQueryValue("category", category) ||
             !HasValidQueryValue("code", code) ||
+            !HasValidQueryValue("code:text", Request.Query["code:text"].FirstOrDefault()) ||
             !HasValidQueryValue("date", date) ||
             !HasValidQueryValue("issued", issued) ||
             !HasValidQueryValue("status", status) ||
@@ -98,6 +99,10 @@ public class DiagnosticReportController(DiagnosticReportService service) : Contr
         }
         if (!FhirSearchParameterParsing.TryParseToken(code, out var codeSystem, out var codeValue))
             return InvalidSearch("The code token is invalid.");
+
+        var codeText = Request.Query["code:text"].FirstOrDefault();
+        if (codeText is not null && string.IsNullOrWhiteSpace(codeText))
+            return InvalidSearch("The code:text modifier requires a non-empty search value.");
         if (!FhirSearchParameterParsing.TryParseDate(date, out var dateCriteria))
             return InvalidSearch("The date value or prefix is invalid or unsupported.");
         if (!FhirSearchParameterParsing.TryParseDate(issued, out var issuedCriteria))
@@ -132,9 +137,17 @@ public class DiagnosticReportController(DiagnosticReportService service) : Contr
             return InvalidSearch("The specimen parameter must identify a Specimen.");
         }
 
+        var sortValues = Request.Query["_sort"];
+        if (sortValues.Count > 1 ||
+            (sortValues.Count == 1 && sortValues[0] is not ("date" or "-date")))
+        {
+            return InvalidSearch("DiagnosticReport supports only _sort=date or _sort=-date, provided once.");
+        }
+        var sortByDateDescending = sortValues.FirstOrDefault() == "-date";
+
         var criteria = patient is null && encounter is null && category is null && code is null &&
                        date is null && issued is null && status is null && performer is null &&
-                       result is null && specimen is null
+                       result is null && specimen is null && codeText is null && sortValues.Count == 0
             ? null
             : new DiagnosticReportSearchCriteria(
                 patientReference,
@@ -149,7 +162,10 @@ public class DiagnosticReportController(DiagnosticReportService service) : Contr
                 statusCode,
                 performerReference,
                 resultReference,
-                specimenReference);
+                specimenReference,
+                sortValues.Count == 1,
+                sortByDateDescending,
+                codeText);
         var reports = await service.SearchAsync(criteria, cancellationToken);
         var bundle = new Bundle { Type = Bundle.BundleType.Searchset, Total = reports.Count };
         foreach (var report in reports)

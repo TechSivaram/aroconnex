@@ -10,4 +10,7 @@ public sealed record ObservationSearchCriteria(
     string? StatusSystem = null,
     string? Status = null,
     DateSearchCriteria? Date = null,
-    string? SubjectReference = null);
+    string? SubjectReference = null,
+    string? CodeText = null,
+    bool SortByDate = false,
+    bool SortByDateDescending = false);

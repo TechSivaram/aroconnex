@@ -11,6 +11,7 @@ public static class DependencyInjection
         services.AddSingleton<IPatientAdapter, MockPatientAdapter>();
         services.AddSingleton<IEncounterAdapter, MockEncounterAdapter>();
         services.AddSingleton<IPractitionerAdapter, MockPractitionerAdapter>();
+        services.AddSingleton<IPractitionerRoleAdapter, MockPractitionerRoleAdapter>();
         services.AddSingleton<IOrganizationAdapter, MockOrganizationAdapter>();
         services.AddSingleton<ILocationAdapter, MockLocationAdapter>();
         services.AddSingleton<IHealthcareServiceAdapter, MockHealthcareServiceAdapter>();
@@ -24,6 +25,7 @@ public static class DependencyInjection
         services.AddSingleton<IMedicationAdministrationAdapter, MockMedicationAdministrationAdapter>();
         services.AddSingleton<IProcedureAdapter, MockProcedureAdapter>();
         services.AddSingleton<IDiagnosticReportAdapter, MockDiagnosticReportAdapter>();
+        services.AddSingleton<IProvenanceAdapter, MockProvenanceAdapter>();
         services.AddSingleton<IServiceRequestAdapter, MockServiceRequestAdapter>();
         services.AddSingleton<ISpecimenAdapter, MockSpecimenAdapter>();
         services.AddSingleton<ICarePlanAdapter, MockCarePlanAdapter>();

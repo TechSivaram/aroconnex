@@ -49,6 +49,11 @@ public class MockObservationAdapter : IObservationAdapter
             "2025-02-02T09:30:00Z",
             96,
             "mg/dL");
+
+        // Add synthetic observations for each new test patient. TryAdd protects
+        // any pre-existing fixture if this constructor is later extended.
+        foreach (var testObservation in MockClinicalTestData.CreateObservations())
+            _observations.TryAdd(testObservation.Id!, testObservation);
     }
 
     public Task<Observation?> GetByIdAsync(
@@ -76,10 +81,24 @@ public class MockObservationAdapter : IObservationAdapter
                      criteria.CategorySystem,
                      criteria.CategoryCode) &&
                  MatchesToken(observation.Code, criteria.CodeSystem, criteria.Code) &&
+                 MatchesCodeText(observation.Code, criteria.CodeText) &&
                  MatchesStatus(observation.Status, criteria.StatusSystem, criteria.Status) &&
                  MatchesEffectiveDate(observation.Effective, criteria.Date) &&
                  MatchesReference(observation.Subject?.Reference, criteria.SubjectReference)))
             .ToList();
+
+        // Apply ordering after every search predicate and before the API applies
+        // _count/_page. The ID tie-breaker makes equal-date results deterministic.
+        if (criteria?.SortByDate == true)
+        {
+            results = criteria.SortByDateDescending
+                ? results.OrderBy(observation => GetObservationSortDate(observation).HasValue ? 0 : 1)
+                    .ThenByDescending(GetObservationSortDate)
+                    .ThenBy(observation => observation.Id, StringComparer.Ordinal).ToList()
+                : results.OrderBy(observation => GetObservationSortDate(observation).HasValue ? 0 : 1)
+                    .ThenBy(GetObservationSortDate)
+                    .ThenBy(observation => observation.Id, StringComparer.Ordinal).ToList();
+        }
 
         return Task.FromResult<IReadOnlyCollection<Observation>>(results);
     }
@@ -146,6 +165,59 @@ public class MockObservationAdapter : IObservationAdapter
         };
 
         _observations.TryAdd(id, observation);
+    }
+
+    private static DateTimeOffset? GetObservationSortDate(Observation observation)
+    {
+        // FHIR Observation.effective[x] is the preferred clinical timestamp.
+        // For a Period, use its start as the sortable representative; fall back
+        // to issued only when no effective date can be obtained.
+        DateTimeOffset? effective = observation.Effective switch
+        {
+            FhirDateTime dateTime => ParseDate(dateTime.Value),
+            Period period => ParseDate(period.Start) ?? ParseDate(period.End),
+            Instant instant => instant.Value,
+            _ => null
+        };
+
+        return effective ?? observation.Issued;
+    }
+
+    private static DateTimeOffset? ParseDate(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return null;
+
+        var invariant = System.Globalization.CultureInfo.InvariantCulture;
+        foreach (var format in new[] { "yyyy", "yyyy-MM", "yyyy-MM-dd" })
+        {
+            if (DateTime.TryParseExact(value, format, invariant,
+                    System.Globalization.DateTimeStyles.AssumeUniversal | System.Globalization.DateTimeStyles.AdjustToUniversal,
+                    out var partialDate))
+                return new DateTimeOffset(partialDate, TimeSpan.Zero);
+        }
+
+        return DateTimeOffset.TryParse(
+            value,
+            invariant,
+            System.Globalization.DateTimeStyles.AssumeUniversal | System.Globalization.DateTimeStyles.AdjustToUniversal,
+            out var parsed)
+            ? parsed
+            : null;
+    }
+
+    private static bool MatchesCodeText(CodeableConcept? concept, string? search)
+    {
+        if (search is null)
+            return true;
+
+        return ContainsIgnoreCase(concept?.Text, search) ||
+               concept?.Coding.Any(coding => ContainsIgnoreCase(coding.Display, search)) == true;
+    }
+
+    private static bool ContainsIgnoreCase(string? value, string search)
+    {
+        return value?.Contains(search, StringComparison.OrdinalIgnoreCase) == true;
     }
 
     private static bool MatchesToken(

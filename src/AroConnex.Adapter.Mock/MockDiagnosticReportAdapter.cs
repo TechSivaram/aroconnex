@@ -46,6 +46,11 @@ public class MockDiagnosticReportAdapter : IDiagnosticReportAdapter
             "2025-02-03T08:45:00Z",
             "Specimen/specimen-003",
             "Observation/observation-003");
+
+        // Deterministic synthetic reports reference the Observation fixtures
+        // created by MockObservationAdapter. TryAdd preserves all existing data.
+        foreach (var report in MockClinicalTestData.CreateDiagnosticReports())
+            _reports.TryAdd(report.Id!, report);
     }
 
     public Task<DiagnosticReport?> GetByIdAsync(
@@ -80,6 +85,7 @@ public class MockDiagnosticReportAdapter : IDiagnosticReportAdapter
                      report.Code,
                      criteria.CodeSystem,
                      criteria.Code) &&
+                 MatchesCodeText(report.Code, criteria.CodeText) &&
                  MedicationSearchMatcher.MatchesDate(report.Effective, criteria.Date) &&
                  MedicationSearchMatcher.MatchesDate(
                      report.Issued?.ToString("O", System.Globalization.CultureInfo.InvariantCulture),
@@ -105,6 +111,17 @@ public class MockDiagnosticReportAdapter : IDiagnosticReportAdapter
                           reference.Reference,
                           criteria.SpecimenReference)))))
             .ToList();
+
+        if (criteria?.SortByDate == true)
+        {
+            results = criteria.SortByDateDescending
+                ? results.OrderBy(report => GetReportSortDate(report).HasValue ? 0 : 1)
+                    .ThenByDescending(GetReportSortDate)
+                    .ThenBy(report => report.Id, StringComparer.Ordinal).ToList()
+                : results.OrderBy(report => GetReportSortDate(report).HasValue ? 0 : 1)
+                    .ThenBy(GetReportSortDate)
+                    .ThenBy(report => report.Id, StringComparer.Ordinal).ToList();
+        }
 
         return Task.FromResult<IReadOnlyCollection<DiagnosticReport>>(results);
     }
@@ -155,11 +172,46 @@ public class MockDiagnosticReportAdapter : IDiagnosticReportAdapter
             Encounter = new ResourceReference(encounterReference),
             Effective = new FhirDateTime(effective),
             Issued = DateTimeOffset.Parse(issued, System.Globalization.CultureInfo.InvariantCulture),
-            Performer = [new ResourceReference("Organization/organization-001")],
+            Performer = [new ResourceReference("Organization/organization-003")],
+            ResultsInterpreter = [new ResourceReference("PractitionerRole/role-pathologist-001")],
+            BasedOn = [new ResourceReference("ServiceRequest/servicerequest-001")],
             Specimen = [new ResourceReference(specimenReference)],
             Result = [new ResourceReference(resultReference)],
             Conclusion = "Fictional diagnostic report for demonstration."
         });
+    }
+
+    private static DateTimeOffset? GetReportSortDate(DiagnosticReport report)
+    {
+        DateTimeOffset? effective = null;
+        if (report.Effective is FhirDateTime dateTime)
+            effective = ParseReportDate(dateTime.Value);
+        else if (report.Effective is Period period)
+            effective = ParseReportDate(period.Start) ?? ParseReportDate(period.End);
+        else if (report.Effective is Instant instant)
+            effective = instant.Value;
+
+        return effective ?? report.Issued;
+    }
+
+    private static DateTimeOffset? ParseReportDate(string? value)
+    {
+        return DateTimeOffset.TryParse(
+            value,
+            System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.AssumeUniversal |
+            System.Globalization.DateTimeStyles.AdjustToUniversal,
+            out var parsed) ? parsed : null;
+    }
+
+    private static bool MatchesCodeText(CodeableConcept? concept, string? search)
+    {
+        if (search is null)
+            return true;
+
+        return concept?.Text?.Contains(search, StringComparison.OrdinalIgnoreCase) == true ||
+               concept?.Coding.Any(coding =>
+                   coding.Display?.Contains(search, StringComparison.OrdinalIgnoreCase) == true) == true;
     }
 
     private static CodeableConcept CodedConcept(string system, string code, string display) =>

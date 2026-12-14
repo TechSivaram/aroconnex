@@ -17,7 +17,7 @@ permissions:
 - `u`: update (`PUT /Resource/{id}`)
 - `d`: delete (`DELETE /Resource/{id}`), when a delete endpoint exists
 
-Examples: `patient/*.rs`, `patient/Observation.rs`, `user/Encounter.rs`.
+Examples: `patient/*.rs`, `patient/Observation.rs`, `user/Encounter.rs`, `user/PractitionerRole.rs`.
 
 Every non-public FHIR resource action receives a scope policy automatically
 from its controller resource name and HTTP method. SMART discovery and FHIR
@@ -61,7 +61,11 @@ authorization increment as production-ready patient compartment isolation.
 ## Current advertised scopes
 
 The SMART configuration advertises patient/user read-search and create-update
-wildcard scopes. It does not advertise system scopes or delete permissions.
+wildcard scopes. The new PractitionerRole endpoint uses the same automatic
+resource-scope convention: instance reads require `user/PractitionerRole.r`,
+search requires `user/PractitionerRole.s`, create requires `.c`, and update
+requires `.u` (or equivalent patient-context scopes when the trusted patient
+claim is present). It does not advertise system scopes or delete permissions.
 System scopes are recognized by the authorization handler if a trusted token
 contains them, but SMART Backend Services/client-credentials support is not
 currently implemented or advertised.

@@ -17,6 +17,7 @@ public sealed class FhirMetadataControllerTests
         "Patient",
         "Encounter",
         "Practitioner",
+        "PractitionerRole",
         "Organization",
         "Location",
         "HealthcareService",
@@ -59,6 +60,14 @@ public sealed class FhirMetadataControllerTests
             [
                 "identifier:token",
                 "name:string",
+                "active:token"
+            ],
+            ["PractitionerRole"] =
+            [
+                "practitioner:reference",
+                "organization:reference",
+                "specialty:token",
+                "role:token",
                 "active:token"
             ],
             ["Organization"] =

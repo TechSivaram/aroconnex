@@ -38,6 +38,24 @@ public class MockPractitionerAdapter : IPractitionerAdapter
             AdministrativeGender.Female,
             "1991-04-22",
             "Pediatrics");
+        AddSample(
+            "practitioner-004",
+            "PRAC-1004",
+            active: true,
+            "Maya",
+            "Chen",
+            AdministrativeGender.Female,
+            "1988-08-19",
+            "Laboratory medicine");
+        AddSample(
+            "practitioner-005",
+            "PRAC-1005",
+            active: true,
+            "Ethan",
+            "Brooks",
+            AdministrativeGender.Male,
+            "1980-02-11",
+            "Pathology");
     }
 
     public Task<Practitioner?> GetByIdAsync(
@@ -163,6 +181,8 @@ public class MockPractitionerAdapter : IPractitionerAdapter
                                 {
                                     "Family medicine" => "394814009",
                                     "Cardiology" => "394579002",
+                                    "Laboratory medicine" => "394914008",
+                                    "Pathology" => "394593009",
                                     _ => "394806006"
                                 },
                                 Display = qualification

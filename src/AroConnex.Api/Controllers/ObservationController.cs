@@ -19,9 +19,11 @@ public class ObservationController : ControllerBase
         "encounter",
         "category",
         "code",
+        "code:text",
         "status",
         "date",
-        "subject"
+        "subject",
+        "_sort"
     ];
 
     private const string ObservationStatusSystem = "http://hl7.org/fhir/observation-status";
@@ -74,10 +76,13 @@ public class ObservationController : ControllerBase
             return NotAcceptable();
         if (!HasOnlySupportedParameters())
             return InvalidSearch("The request contains an unsupported Observation search parameter.");
+        var codeText = Request.Query["code:text"].FirstOrDefault();
+
         if (!HasValidQueryValue("patient", patient) ||
             !HasValidQueryValue("encounter", encounter) ||
             !HasValidQueryValue("category", category) ||
             !HasValidQueryValue("code", code) ||
+            !HasValidQueryValue("code:text", codeText) ||
             !HasValidQueryValue("status", status) ||
             !HasValidQueryValue("date", date) ||
             !HasValidQueryValue("subject", subject))
@@ -94,6 +99,8 @@ public class ObservationController : ControllerBase
             return InvalidSearch("The category token is invalid.");
         if (!FhirSearchParameterParsing.TryParseToken(code, out var codeSystem, out var codeValue))
             return InvalidSearch("The code token is invalid.");
+        if (codeText is not null && string.IsNullOrWhiteSpace(codeText))
+            return InvalidSearch("The code:text modifier requires a non-empty search value.");
         if (!FhirSearchParameterParsing.TryParseToken(status, out var statusSystem, out var statusCode))
             return InvalidSearch("The status token is invalid.");
         if (statusSystem is not null &&
@@ -106,13 +113,23 @@ public class ObservationController : ControllerBase
         if (!FhirSearchParameterParsing.TryParseReference(subject, null, out var subjectReference))
             return InvalidSearch("The subject parameter must identify a valid resource reference.");
 
+        var sortValues = Request.Query["_sort"];
+        if (sortValues.Count > 1 ||
+            (sortValues.Count == 1 && sortValues[0] is not ("date" or "-date")))
+        {
+            return InvalidSearch("Observation supports only _sort=date or _sort=-date, provided once.");
+        }
+        var sortByDateDescending = sortValues.FirstOrDefault() == "-date";
+
         var criteria = patient is null &&
                        encounter is null &&
                        category is null &&
                        code is null &&
+                       codeText is null &&
                        status is null &&
                        date is null &&
-                       subject is null
+                       subject is null &&
+                       sortValues.Count == 0
             ? null
             : new ObservationSearchCriteria(
                 patientReference,
@@ -124,7 +141,10 @@ public class ObservationController : ControllerBase
                 statusSystem,
                 statusCode,
                 dateCriteria,
-                subjectReference);
+                subjectReference,
+                codeText,
+                sortValues.Count == 1,
+                sortByDateDescending);
 
         var observations = await _observationService.SearchAsync(criteria, cancellationToken);
         var bundle = new Bundle
