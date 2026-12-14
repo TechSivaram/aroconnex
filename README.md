@@ -25,14 +25,15 @@ under `Authorization`, `tests`, and `docs`.
 
 ## Important patient-context note
 
-The provided TScloak JWT has `patient/*.rs` but no `patient` claim. This patch
-requires a trusted patient claim (configurable as
-`AroConnex:Authorization:PatientContextClaimType`) and will return 403 until
-TScloak issues that claim in the access token or an equivalent trusted
-server-side context lookup is implemented.
+Patient-context scopes use the trusted `launch` claim (configurable as
+`AroConnex:Authorization:PatientContextClaimType`). For `GET /Patient/{id}`,
+the requested Patient ID must exactly match `launch`; a missing claim or mismatch
+returns HTTP 403. The launch value must be issued by TSCloak only after the SMART
+launch has been authorized.
 
-This patch implements scope authorization and checks for patient context; it
-does not yet implement patient-compartment filtering inside adapters. Before
+This patch implements scope authorization and exact launch-to-ID matching for
+Patient instance reads; it does not yet implement complete patient-compartment
+filtering inside adapters. Before
 using patient scopes against real clinical data, the adapters/downstream EHR
 services must constrain reads, searches, creates, and updates to that patient.
 See `docs/SMART-AUTHORIZATION.md`.

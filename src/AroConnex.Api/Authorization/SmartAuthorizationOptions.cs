@@ -1,4 +1,4 @@
-﻿namespace AroConnex.Api.Authorization;
+namespace AroConnex.Api.Authorization;
 
 public sealed class SmartAuthorizationOptions
 {
@@ -9,5 +9,5 @@ public sealed class SmartAuthorizationOptions
     /// This claim must be issued by the trusted authorization server; do not
     /// derive it from a client-controlled request header or query parameter.
     /// </summary>
-    public string PatientContextClaimType { get; set; } = "patient";
+    public string PatientContextClaimType { get; set; } = "launch";
 }

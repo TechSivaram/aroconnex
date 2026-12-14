@@ -27,30 +27,34 @@ receives HTTP 401 with a FHIR `OperationOutcome`.
 
 ## Patient launch context
 
-Patient-context scopes require a trusted `patient` claim in the validated
-access-token principal. Configure a different claim name with:
+Patient-context scopes use the trusted `launch` claim from the validated
+access token. Configure the claim name with:
 
 ```json
 {
   "AroConnex": {
     "Authorization": {
-      "PatientContextClaimType": "patient"
+      "PatientContextClaimType": "launch"
     }
   }
 }
 ```
 
-The claim must be issued by the trusted authorization server. AroConnex must
-not accept patient identity from a client-controlled query parameter or header.
-The sample TScloak access token used during development has
-`patient/*.rs` and `launch/patient`, but its decoded JWT payload did not contain
-a `patient` claim. It will therefore correctly receive HTTP 403 for
-patient-context operations until TScloak issues that context claim in the
-access token (or an equivalent trusted server-side context lookup is added).
+For `GET /Patient/{id}`, AroConnex requires the route Patient ID to exactly
+match the `launch` claim. A missing launch claim or a different Patient ID is
+denied with HTTP 403. The launch value is trusted only because it is carried
+in an access token whose signature, issuer, audience, and lifetime have been
+validated; it must be issued by the trusted authorization server after the
+SMART launch has been authorized. AroConnex must not accept launch or patient
+identity from a client-controlled query parameter or header.
+
+This deployment assumes the trusted TSCloak `launch` value is the same patient
+identifier used by AroVista. If that invariant changes, a trusted mapping layer
+will be required rather than treating an opaque launch handle as a Patient ID.
 
 ## Compartment enforcement boundary
 
-Scope evaluation and presence of patient context are not, by themselves,
+Scope evaluation and launch-context matching for Patient reads are not, by themselves,
 complete patient-compartment enforcement. The current adapter contracts do not
 yet accept a patient-context constraint, and the REST adapter implementations
 are not present. Before using patient scopes with real clinical data, each

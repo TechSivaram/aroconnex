@@ -1,6 +1,7 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 
 namespace AroConnex.Api.Authorization;
@@ -31,7 +32,7 @@ public sealed class FhirScopeAuthorizationHandler(
             if (!permissions.Contains(InteractionPermission(requirement.Interaction)))
                 continue;
 
-            if (!HasRequiredContext(context.User, scopeContext))
+            if (!HasRequiredContext(context.User, scopeContext, requirement, context.Resource))
                 continue;
 
             context.Succeed(requirement);
@@ -41,13 +42,40 @@ public sealed class FhirScopeAuthorizationHandler(
         return Task.CompletedTask;
     }
 
-    private bool HasRequiredContext(ClaimsPrincipal user, string scopeContext)
+    private bool HasRequiredContext(
+        ClaimsPrincipal user,
+        string scopeContext,
+        FhirScopeRequirement requirement,
+        object? authorizationResource)
     {
+        if (scopeContext == "patient")
+        {
+            var launch = user.FindFirst(options.Value.PatientContextClaimType)?.Value;
+            if (string.IsNullOrWhiteSpace(launch))
+                return false;
+
+            // For a direct Patient read, the launch context must identify the
+            // exact Patient being requested. Do not let a patient-scoped token
+            // read a different Patient merely because a launch claim exists.
+            if (requirement.ResourceType.Equals("Patient", StringComparison.OrdinalIgnoreCase) &&
+                requirement.Interaction.Equals("read", StringComparison.OrdinalIgnoreCase))
+            {
+                if (authorizationResource is not HttpContext httpContext ||
+                    !httpContext.Request.RouteValues.TryGetValue("id", out var routeId) ||
+                    routeId is null)
+                    return false;
+
+                return string.Equals(
+                    Convert.ToString(routeId),
+                    launch,
+                    StringComparison.Ordinal);
+            }
+
+            return true;
+        }
+
         return scopeContext switch
         {
-            "patient" => user.Claims.Any(claim =>
-                claim.Type.Equals(options.Value.PatientContextClaimType, StringComparison.Ordinal) &&
-                !string.IsNullOrWhiteSpace(claim.Value)),
             "user" => user.HasClaim(claim => claim.Type == "sub" && !string.IsNullOrWhiteSpace(claim.Value)),
             "system" => user.Claims.Any(claim =>
                 (claim.Type == "client_id" || claim.Type == "azp") &&
