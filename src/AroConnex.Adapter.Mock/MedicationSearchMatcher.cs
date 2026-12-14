@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
 using AroConnex.Adapter.Abstractions;
 using Hl7.Fhir.Model;

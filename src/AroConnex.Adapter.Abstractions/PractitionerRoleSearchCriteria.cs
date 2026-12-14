@@ -1,4 +1,4 @@
-namespace AroConnex.Adapter.Abstractions;
+﻿namespace AroConnex.Adapter.Abstractions;
 
 public sealed record PractitionerRoleSearchCriteria(
     string? Practitioner = null,

@@ -1,4 +1,4 @@
-using AroConnex.Adapter.Mock;
+﻿using AroConnex.Adapter.Mock;
 using AroConnex.Adapter.Abstractions;
 using Hl7.Fhir.Model;
 using Hl7.Fhir.Serialization;

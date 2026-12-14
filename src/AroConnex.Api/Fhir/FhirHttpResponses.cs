@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.WebUtilities;
@@ -80,6 +80,26 @@ internal static class FhirHttpResponses
             "_count", "_page", "_format"
         };
         return request.Query.Keys.All(allowed.Contains);
+    }
+
+    public static bool HasValidQueryValue(
+        IQueryCollection query,
+        string parameterName,
+        string? boundValue,
+        bool rejectComma = false)
+    {
+        if (!query.TryGetValue(parameterName, out var values) || values.Count != 1)
+            return false;
+
+        var rawValue = values[0];
+        if (string.IsNullOrWhiteSpace(rawValue) ||
+            string.IsNullOrWhiteSpace(boundValue))
+            return false;
+
+        if (rejectComma && rawValue.Contains(',', StringComparison.Ordinal))
+            return false;
+
+        return true;
     }
 
     private static string? ApplySearchPaging(Bundle bundle, HttpRequest request)

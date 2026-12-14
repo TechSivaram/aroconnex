@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Text.Json;
 using AroConnex.Adapter.Abstractions;
 using AroConnex.Api.Fhir;

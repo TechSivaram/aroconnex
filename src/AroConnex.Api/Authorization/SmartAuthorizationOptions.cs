@@ -1,4 +1,4 @@
-namespace AroConnex.Api.Authorization;
+﻿namespace AroConnex.Api.Authorization;
 
 public sealed class SmartAuthorizationOptions
 {

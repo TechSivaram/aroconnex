@@ -1,4 +1,4 @@
-
+﻿
 using Hl7.Fhir.Model;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
@@ -46,7 +46,7 @@ public class FhirMetadataController : ControllerBase
                 new CapabilityStatement.RestComponent
                 {
                     Mode = CapabilityStatement.RestfulCapabilityMode.Server,
-                    Documentation = "AroConnex exposes FHIR R4 JSON REST endpoints. Search supports _count (default 20, maximum 100), the AroConnex-specific _page opaque offset token, and Observation and DiagnosticReport support _sort=date or _sort=-date. Sorting is applied after filtering and before paging; equal dates use the resource ID as a stable tie-breaker. The mock adapter evaluates searches in memory; database-side execution depends on a future persistence-backed adapter. Search responses include self, first, previous, next, and last links when applicable. Paging is stateless and does not provide a stable snapshot if upstream data changes between requests. Conditional reads support If-None-Match and If-Modified-Since when Last-Modified metadata is available. Resource endpoints require a valid JWT Bearer access token; the metadata endpoint is public.",
+                    Documentation = "AroConnex exposes FHIR R4 JSON REST endpoints. Search supports _count (default 20, maximum 100), the AroConnex-specific _page opaque offset token, and Patient supports _sort=name or _sort=-name; Observation and DiagnosticReport support _sort=date or _sort=-date. Sorting is applied after filtering and before paging; equal dates use the resource ID as a stable tie-breaker. The mock adapter evaluates searches in memory; database-side execution depends on a future persistence-backed adapter. Search responses include self, first, previous, next, and last links when applicable. Paging is stateless and does not provide a stable snapshot if upstream data changes between requests. Conditional reads support If-None-Match and If-Modified-Since when Last-Modified metadata is available. Resource endpoints require a valid JWT Bearer access token; the metadata endpoint is public.",
 
                     Resource =
                     [
@@ -82,6 +82,20 @@ public class FhirMetadataController : ControllerBase
                                     Definition = "http://hl7.org/fhir/SearchParameter/Patient-identifier",
                                     Type = SearchParamType.Token,
                                     Documentation = "Search by Patient identifier token."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "name",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Patient-name",
+                                    Type = SearchParamType.String,
+                                    Documentation = "Search by Patient name."
+                                },
+                                new CapabilityStatement.SearchParamComponent
+                                {
+                                    Name = "gender",
+                                    Definition = "http://hl7.org/fhir/SearchParameter/Patient-gender",
+                                    Type = SearchParamType.Token,
+                                    Documentation = "Search by Patient administrative gender."
                                 }
                             ]
                         },

@@ -1,4 +1,4 @@
-using AroConnex.Api.Controllers;
+﻿using AroConnex.Api.Controllers;
 using Hl7.Fhir.Model;
 using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;

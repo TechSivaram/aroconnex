@@ -1,4 +1,4 @@
-using AroConnex.Api.Smart;
+﻿using AroConnex.Api.Smart;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

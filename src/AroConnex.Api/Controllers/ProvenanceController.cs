@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using AroConnex.Api.Fhir;
 using AroConnex.Fhir.Services;
 using Hl7.Fhir.Model;

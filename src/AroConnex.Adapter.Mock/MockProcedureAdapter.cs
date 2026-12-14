@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using AroConnex.Adapter.Abstractions;
 using Hl7.Fhir.Model;
 using Task = System.Threading.Tasks.Task;

@@ -1,4 +1,4 @@
-using AroConnex.Fhir.Configuration;
+﻿using AroConnex.Fhir.Configuration;
 using AroConnex.Api.Fhir;
 using AroConnex.Api.Validation;
 using AroConnex.Api.Smart;

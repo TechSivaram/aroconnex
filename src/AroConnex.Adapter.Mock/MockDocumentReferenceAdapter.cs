@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.Text;
 using AroConnex.Adapter.Abstractions;
 using Hl7.Fhir.Model;

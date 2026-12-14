@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using AroConnex.Adapter.Abstractions;
 using Hl7.Fhir.Model;
 using Task = System.Threading.Tasks.Task;
@@ -63,15 +63,38 @@ public class MockPatientAdapter : IPatientAdapter
         var results = _patients.Values
             .Where(p =>
                 identifierSearch is null ||
-                p.Identifier.Any(i =>
-                    (identifierSearch.System is null ||
-                     string.Equals(i.System, identifierSearch.System, StringComparison.Ordinal)) &&
-                    (identifierSearch.Value is null ||
-                     string.Equals(i.Value, identifierSearch.Value, StringComparison.Ordinal))))
+                ((identifierSearch.System is null && identifierSearch.Value is null ||
+                  p.Identifier.Any(i =>
+                      (identifierSearch.System is null ||
+                       string.Equals(i.System, identifierSearch.System, StringComparison.Ordinal)) &&
+                      (identifierSearch.Value is null ||
+                       string.Equals(i.Value, identifierSearch.Value, StringComparison.Ordinal)))) &&
+                 MatchesPatientName(p, identifierSearch.Name, identifierSearch.NameContains)) &&
+                (identifierSearch.Gender is null ||
+                 string.Equals(p.Gender?.ToString(), identifierSearch.Gender, StringComparison.OrdinalIgnoreCase)))
             .ToList();
 
         return Task.FromResult<IReadOnlyCollection<Patient>>(results);
     }
+
+
+    private static bool MatchesPatientName(Patient patient, string? search, bool contains)
+    {
+        if (string.IsNullOrEmpty(search))
+            return true;
+
+        return patient.Name.Any(name =>
+            Matches(name.Family, search, contains) ||
+            Matches(name.Text, search, contains) ||
+            name.Given.Any(given => Matches(given, search, contains)) ||
+            name.Prefix.Any(prefix => Matches(prefix, search, contains)) ||
+            name.Suffix.Any(suffix => Matches(suffix, search, contains)));
+    }
+
+    private static bool Matches(string? value, string search, bool patientSearchContains) =>
+        patientSearchContains
+            ? value?.Contains(search, StringComparison.OrdinalIgnoreCase) == true
+            : value?.StartsWith(search, StringComparison.OrdinalIgnoreCase) == true;
 
     public Task<Patient> CreateAsync(
         Patient patient,

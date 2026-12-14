@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using AroConnex.Api.Fhir;
 using AroConnex.Adapter.Abstractions;
 using AroConnex.Fhir.Services;

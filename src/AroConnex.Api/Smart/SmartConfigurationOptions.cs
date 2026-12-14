@@ -1,4 +1,4 @@
-namespace AroConnex.Api.Smart;
+﻿namespace AroConnex.Api.Smart;
 
 public sealed class SmartConfigurationOptions
 {

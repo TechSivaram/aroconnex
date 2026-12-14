@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Text;
 using AroConnex.Api.Smart;
 using Microsoft.Extensions.Caching.Memory;

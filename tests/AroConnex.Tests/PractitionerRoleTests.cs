@@ -1,4 +1,4 @@
-using AroConnex.Adapter.Abstractions;
+﻿using AroConnex.Adapter.Abstractions;
 using AroConnex.Adapter.Mock;
 using Xunit;
 

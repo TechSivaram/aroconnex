@@ -1,4 +1,4 @@
-
+﻿
 using System.Text;
 using System.Text.Json;
 using AroConnex.Fhir.Services;
@@ -62,6 +62,7 @@ public class PatientController : ControllerBase
     [ProducesResponseType(typeof(OperationOutcome), StatusCodes.Status406NotAcceptable)]
     public async Task<IActionResult> Search(
         [FromQuery] string? identifier,
+        [FromQuery] string? name,
         CancellationToken cancellationToken)
     {
         if (!FhirHttpResponses.AcceptsFhirJson(Request))
@@ -71,7 +72,7 @@ public class PatientController : ControllerBase
                 StatusCodes.Status406NotAcceptable);
 
         if (!FhirHttpResponses.HasOnlySupportedSearchParameters(
-                Request, new[] { "identifier", "_sort" }))
+                Request, new[] { "identifier", "name", "name:contains", "gender", "_sort" }))
             return FhirHttpResponses.Outcome(
                 OperationOutcome.IssueType.NotSupported,
                 "One or more search parameters are not supported for this resource.",
@@ -98,8 +99,57 @@ public class PatientController : ControllerBase
                     StatusCodes.Status400BadRequest);
         }
 
+        var hasName = Request.Query.ContainsKey("name");
+        var hasNameContains = Request.Query.ContainsKey("name:contains");
+        if (hasName && hasNameContains)
+            return FhirHttpResponses.Outcome(
+                OperationOutcome.IssueType.Invalid,
+                "Use either 'name' or 'name:contains', not both.",
+                StatusCodes.Status400BadRequest);
+
+        var nameSearchValue = hasNameContains
+            ? Request.Query["name:contains"].FirstOrDefault()
+            : hasName ? Request.Query["name"].FirstOrDefault() : null;
+
+        if ((hasName || hasNameContains) &&
+            !FhirHttpResponses.HasValidQueryValue(
+                Request.Query,
+                hasNameContains ? "name:contains" : "name",
+                nameSearchValue,
+                rejectComma: true))
+            return FhirHttpResponses.Outcome(
+                OperationOutcome.IssueType.Invalid,
+                "The name search parameter must be provided once and contain a single non-empty value.",
+                StatusCodes.Status400BadRequest);
+
+        string? genderSearchValue = null;
+        if (Request.Query.ContainsKey("gender"))
+        {
+            if (!FhirHttpResponses.HasValidQueryValue(
+                    Request.Query, "gender", Request.Query["gender"].FirstOrDefault(), rejectComma: true) ||
+                !Enum.TryParse<AdministrativeGender>(Request.Query["gender"].ToString(), true, out var parsedGender) ||
+                !Enum.IsDefined(parsedGender))
+            {
+                return FhirHttpResponses.Outcome(
+                    OperationOutcome.IssueType.Invalid,
+                    "The gender search parameter must be one of: male, female, other, unknown.",
+                    StatusCodes.Status400BadRequest);
+            }
+            genderSearchValue = parsedGender.ToString();
+        }
+
+        // The adapter receives all supported criteria so filtering happens at the data-provider boundary.
+        var searchCriteria = identifierSearch is null && nameSearchValue is null && genderSearchValue is null
+            ? null
+            : new PatientIdentifierSearchCriteria(
+                identifierSearch?.System,
+                identifierSearch?.Value,
+                nameSearchValue,
+                hasNameContains,
+                genderSearchValue);
+
         var patients = (await _patientService.SearchAsync(
-            identifierSearch, cancellationToken)).ToList();
+            searchCriteria, cancellationToken)).ToList();
 
         // Patient currently supports sorting by the FHIR "name" search parameter.
         // Apply sorting before FhirHttpResponses applies _count pagination.

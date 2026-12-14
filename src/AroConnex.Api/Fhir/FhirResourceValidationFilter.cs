@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Text.Json;
 using Task = System.Threading.Tasks.Task;
 using AroConnex.Api.Validation;

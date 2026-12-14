@@ -1,4 +1,4 @@
-using Xunit;
+﻿using Xunit;
 using System.Text;
 using AroConnex.Api.Fhir;
 using Microsoft.AspNetCore.Http;

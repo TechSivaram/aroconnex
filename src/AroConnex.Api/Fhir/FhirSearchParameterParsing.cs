@@ -1,4 +1,4 @@
-using AroConnex.Adapter.Abstractions;
+﻿using AroConnex.Adapter.Abstractions;
 using Microsoft.AspNetCore.Http;
 
 namespace AroConnex.Api.Fhir;
